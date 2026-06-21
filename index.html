@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="메가오더">
+<meta name="theme-color" content="#fdd100">
+<title>메가오더</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23fdd100'/%3E%3Ctext x='90' y='128' font-size='110' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='900' fill='%23444'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f3f4f8;
+  --card:#ffffff;
+  --card2:#f5f6f9;
+  --border:#e5e8ef;
+  --text:#1a1d24;
+  --muted:#8b90a0;
+  --yellow:#fdd100;
+  --yellow-dark:#e0ba00;
+  --yellow-light:#fff9cc;
+  --dark:#444444;
+  --red:#ef4444;
+  --radius-lg:18px;
+  --radius-md:12px;
+  --radius-sm:9px;
+  --shadow:0 1px 6px rgba(0,0,0,0.06);
+  --shadow-lg:0 -4px 20px rgba(0,0,0,0.1);
+  --header-h:50px;
+  --minicart-h:62px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:contain;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  font-size:14px;line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input{font-family:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+
+/* ── 헤더 ── */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:var(--card);
+  height:calc(var(--header-h) + var(--safe-top));
+  padding:0 12px;padding-top:var(--safe-top);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.header-title{
+  display:flex;align-items:center;gap:7px;
+  font-size:16px;font-weight:800;color:var(--text);
+}
+.header-logo{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--yellow);color:var(--dark);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:14px;
+  box-shadow:0 2px 6px rgba(253,209,0,0.4);
+}
+.header-actions{display:flex;gap:6px}
+.h-icon-btn{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--card2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;color:var(--dark);
+  transition:transform 0.1s;
+}
+.h-icon-btn:active{transform:scale(0.92);background:var(--yellow-light)}
+
+/* ── 메인 뷰 ── */
+.view{display:none;padding-bottom:calc(var(--minicart-h) + var(--safe-bottom) + 8px);width:100%;max-width:100%;overflow-x:hidden}
+.view.active{display:block}
+.view.no-minicart{padding-bottom:calc(var(--safe-bottom) + 8px)}
+
+/* ── 메뉴 뷰: sticky 검색/사람/카테고리 칩 ── */
+.sticky-top{
+  position:sticky;
+  top:calc(var(--header-h) + var(--safe-top));
+  z-index:90;
+  background:var(--bg);
+  padding:8px 10px 0;
+  width:100%;max-width:100%;
+  overflow-x:hidden;     /* 칩 가로스크롤이 페이지로 새는 것 차단 */
+}
+
+/* 검색창 */
+.search-wrap{position:relative;margin-bottom:6px}
+.search-input{
+  width:100%;height:40px;
+  padding:0 38px;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  font-size:14px;font-weight:600;color:var(--text);
+  outline:none;
+  transition:border-color 0.15s;
+}
+.search-input:focus{border-color:var(--yellow)}
+.search-input::placeholder{color:var(--muted);font-weight:500}
+.search-icon{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  font-size:15px;color:var(--muted);pointer-events:none;
+}
+.search-clear{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:13px;
+  background:var(--card2);
+  display:none;align-items:center;justify-content:center;
+  font-size:13px;color:var(--muted);font-weight:700;
+}
+.search-clear.show{display:flex}
+.search-clear:active{background:var(--border)}
+
+/* 검색 모드일 때 사람/카테고리 칩 숨김 */
+.sticky-top.searching .chip-row{display:none}
+
+.chip-row{
+  display:flex;gap:6px;
+  overflow-x:auto;overflow-y:visible;
+  -webkit-overflow-scrolling:touch;
+  padding:6px 2px;
+  scrollbar-width:none;-ms-overflow-style:none;
+  width:100%;max-width:100%;
+}
+.chip-row::-webkit-scrollbar{display:none}
+/* 마지막 칩 뒤 여백 (배지 잘림/넘침 방지) */
+.chip-row::after{content:'';flex:0 0 4px}
+
+.chip{
+  flex-shrink:0;height:34px;padding:0 12px;
+  border-radius:17px;
+  background:var(--card);border:1.5px solid var(--border);
+  font-size:12.5px;font-weight:700;color:var(--text);
+  white-space:nowrap;display:flex;align-items:center;gap:5px;
+  transition:transform 0.1s;position:relative;
+  max-width:calc(100vw - 40px);
+}
+.chip.has-orders{padding-right:24px}   /* 우상단 배지와 텍스트 겹침 방지 */
+.chip:active{transform:scale(0.94)}
+.chip.active{
+  background:var(--yellow);border-color:var(--yellow);color:var(--dark);
+  box-shadow:0 2px 6px rgba(253,209,0,0.4);
+}
+.chip .p-badge{
+  position:absolute;top:2px;right:2px;
+  min-width:16px;height:16px;border-radius:8px;
+  background:var(--dark);color:var(--yellow);
+  font-size:9.5px;font-weight:800;padding:0 4px;
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 1px 3px rgba(0,0,0,0.25);
+}
+.chip.has-orders .p-badge{display:flex}
+.chip .ce{font-size:14px;line-height:1}
+
+/* ── 메뉴 리스트 (컴팩트 한 줄) ── */
+.menu-list{padding:8px 10px 4px;max-width:100%}
+.menu-row{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);
+  border-radius:var(--radius-md);
+  padding:8px 10px 8px 8px;
+  margin-bottom:6px;
+  box-shadow:var(--shadow);
+  max-width:100%;
+}
+.mr-thumb{
+  width:48px;height:48px;border-radius:9px;
+  background:var(--card2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;overflow:hidden;
+  position:relative;
+}
+.mr-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.mr-thumb-qty{
+  position:absolute;top:0px;right:0px;
+  min-width:17px;height:17px;border-radius:9px;
+  background:var(--dark);color:var(--yellow);
+  font-size:9.5px;font-weight:800;padding:0 4px;
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 1px 4px rgba(0,0,0,0.3);z-index:2;
+}
+.mr-thumb-qty.show{display:flex}
+.mr-body{
+  flex:1;min-width:0;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.mr-name{
+  font-size:13px;font-weight:700;color:var(--text);
+  line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;word-break:break-word;
+}
+.mr-btns{display:flex;gap:5px;flex-shrink:0}
+.mr-btn{
+  height:34px;min-width:46px;padding:0 10px;
+  border-radius:9px;
+  font-size:11.5px;font-weight:800;
+  border:1.5px solid;
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  transition:transform 0.1s;
+}
+.mr-btn:active{transform:scale(0.9)}
+.mr-btn.hot{color:#dc2626;border-color:#fecaca;background:#fff5f5}
+.mr-btn.hot.active{background:#dc2626;color:#fff;border-color:#dc2626;box-shadow:0 2px 6px rgba(220,38,38,0.3)}
+.mr-btn.ice{color:#1e88e5;border-color:#bfdbfe;background:#eff6ff}
+.mr-btn.ice.active{background:#1e88e5;color:#fff;border-color:#1e88e5;box-shadow:0 2px 6px rgba(30,136,229,0.3)}
+.mr-btn.single{color:var(--dark);border-color:var(--yellow);background:var(--yellow-light);padding:0 14px}
+.mr-btn.single.active{background:var(--yellow);color:var(--dark);box-shadow:0 2px 6px rgba(253,209,0,0.35)}
+.mr-btn .qbadge{
+  margin-left:2px;font-size:10px;font-weight:800;
+  background:rgba(0,0,0,0.15);padding:1px 5px;border-radius:7px;
+  min-width:14px;text-align:center;
+}
+.mr-btn.active .qbadge{background:rgba(255,255,255,0.3)}
+
+/* ── 빈 상태 ── */
+.empty-state{
+  padding:60px 20px;text-align:center;color:var(--muted);
+}
+.empty-state .icon{font-size:48px;margin-bottom:10px}
+.empty-state .title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.empty-state .desc{font-size:12px}
+
+.person-required-banner{
+  background:#fff5f5;border:1.5px solid #fecaca;
+  color:#dc2626;
+  margin:6px 10px 0;padding:9px 12px;
+  border-radius:var(--radius-md);
+  font-size:12px;font-weight:700;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ── 미니 카트 (하단 fixed) ── */
+.mini-cart{
+  position:fixed;left:0;right:0;bottom:0;
+  z-index:150;
+  background:var(--card);
+  border-top:1px solid var(--border);
+  padding-bottom:var(--safe-bottom);
+  box-shadow:var(--shadow-lg);
+  display:none;
+  animation:slideUpMini 0.2s ease-out;
+}
+.mini-cart.show{display:flex}
+@keyframes slideUpMini{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mini-cart-tap{
+  flex:1;height:var(--minicart-h);
+  padding:0 14px;
+  display:flex;align-items:center;gap:8px;
+  min-width:0;position:relative;
+}
+.mc-handle{
+  position:absolute;top:5px;left:50%;transform:translateX(-50%);
+  width:32px;height:3px;border-radius:2px;
+  background:#cbd0db;
+}
+.mc-icon{
+  width:38px;height:38px;border-radius:11px;
+  background:var(--yellow);color:var(--dark);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;font-weight:800;
+  box-shadow:0 2px 6px rgba(253,209,0,0.35);
+}
+.mc-info{flex:1;min-width:0;text-align:left}
+.mc-count{font-size:14px;font-weight:800;color:var(--text);line-height:1.2}
+.mc-detail{
+  font-size:11px;color:var(--muted);font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-top:1px;
+}
+.mc-order-btn{
+  height:42px;padding:0 16px;margin:10px 12px 10px 0;
+  border-radius:11px;
+  background:var(--dark);color:var(--yellow);
+  font-size:13px;font-weight:800;
+  display:flex;align-items:center;gap:5px;
+  flex-shrink:0;
+  box-shadow:0 2px 8px rgba(68,68,68,0.25);
+}
+.mc-order-btn:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(68,68,68,0.25)}
+
+/* ── 카트 Bottom Sheet ── */
+.sheet-overlay{
+  position:fixed;inset:0;z-index:300;
+  background:rgba(0,0,0,0.5);
+  display:none;
+  animation:fadeIn 0.2s;
+}
+.sheet-overlay.show{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;
+  z-index:310;
+  background:var(--card);
+  border-radius:20px 20px 0 0;
+  max-height:88vh;
+  display:flex;flex-direction:column;
+  padding-bottom:var(--safe-bottom);
+  transform:translateY(100%);
+  transition:transform 0.28s cubic-bezier(0.32,0.72,0,1);
+  box-shadow:0 -8px 30px rgba(0,0,0,0.18);
+}
+.sheet.show{transform:translateY(0)}
+.sheet-handle-area{
+  padding:10px 0 6px;
+  display:flex;flex-direction:column;align-items:center;
+  flex-shrink:0;cursor:pointer;
+}
+.sheet-handle{
+  width:36px;height:4px;border-radius:2px;background:#cbd0db;
+}
+.sheet-head{
+  padding:6px 16px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.sheet-title{font-size:16px;font-weight:800;color:var(--text)}
+.sheet-close-btn{
+  font-size:12px;color:var(--red);font-weight:700;
+  padding:6px 11px;border-radius:8px;background:#fef2f2;
+}
+.sheet-close-btn:active{background:#fee2e2}
+.sheet-body{
+  flex:1;overflow-y:auto;
+  padding:8px 12px 12px;
+  -webkit-overflow-scrolling:touch;
+}
+.sheet-foot{
+  padding:10px 14px 14px;
+  border-top:1px solid var(--border);
+  flex-shrink:0;background:var(--card);
+}
+.sheet-action-btn{
+  width:100%;height:54px;border-radius:14px;
+  background:var(--yellow);color:var(--dark);
+  font-size:16px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 16px rgba(253,209,0,0.4);
+}
+.sheet-action-btn:active{transform:translateY(2px);box-shadow:0 2px 8px rgba(253,209,0,0.35)}
+
+/* 카트 그룹 (사람별) */
+.cart-group{
+  background:var(--card2);
+  border-radius:var(--radius-md);
+  margin-bottom:8px;overflow:hidden;
+  border:1px solid var(--border);
+}
+.cart-group-head{
+  padding:9px 12px 7px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--yellow-light);
+  border-bottom:1px solid var(--yellow);
+}
+.cart-group-name{font-size:13px;font-weight:800;color:var(--dark)}
+.cart-group-count{font-size:11px;font-weight:700;color:var(--dark);background:var(--yellow);padding:2px 8px;border-radius:9px}
+.cart-item{
+  padding:8px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);
+}
+.cart-item:last-child{border-bottom:none}
+.ci-thumb{
+  width:38px;height:38px;border-radius:8px;
+  background:var(--card2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;flex-shrink:0;overflow:hidden;
+}
+.ci-thumb img{width:100%;height:100%;object-fit:cover}
+.ci-body{flex:1;min-width:0}
+.ci-name{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.3;word-break:break-word}
+.ci-type{display:inline-block;font-size:9px;font-weight:800;padding:1px 5px;border-radius:4px;margin-right:5px;vertical-align:middle;letter-spacing:0.3px}
+.ci-type.hot{background:#fef2f2;color:#dc2626}
+.ci-type.ice{background:#eff6ff;color:#1e88e5}
+.ci-qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ci-qty-btn{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--card2);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:var(--text);font-weight:700;
+}
+.ci-qty-btn:active{transform:scale(0.9);background:var(--yellow-light);border-color:var(--yellow)}
+.ci-qty-num{
+  min-width:20px;text-align:center;
+  font-size:13.5px;font-weight:800;color:var(--text);
+}
+
+/* ── 히스토리 ── */
+.history-list{padding:10px}
+.history-day{margin-bottom:14px}
+.history-day-head{
+  font-size:11.5px;font-weight:700;color:var(--muted);
+  padding:4px 4px 6px;letter-spacing:0.3px;
+}
+.history-card{
+  background:var(--card);border-radius:var(--radius-md);
+  margin-bottom:7px;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.hc-head{
+  padding:9px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.hc-time{font-size:12.5px;font-weight:700;color:var(--text)}
+.hc-actions{display:flex;gap:5px}
+.hc-action-btn{
+  padding:5px 9px;font-size:11px;font-weight:700;
+  border-radius:7px;background:var(--card2);color:var(--dark);
+  border:1px solid var(--border);
+}
+.hc-action-btn:active{background:var(--yellow-light)}
+.hc-action-btn.danger{color:var(--red);background:#fef2f2;border-color:#fecaca}
+.hc-items{padding:6px 12px 9px}
+.hc-item{
+  padding:5px 0;font-size:12px;color:var(--text);
+  display:flex;justify-content:space-between;gap:8px;
+  border-bottom:1px dashed var(--border);
+}
+.hc-item:last-child{border-bottom:none}
+.hc-item-left{flex:1;min-width:0}
+.hc-item-name{font-weight:600;line-height:1.3}
+.hc-item-people{font-size:10px;color:var(--muted);margin-top:1px;line-height:1.3}
+.hc-item-qty{font-weight:800;color:var(--dark);flex-shrink:0;font-size:12.5px}
+.hc-foot{padding-top:6px;text-align:right;font-size:11px;color:var(--muted);font-weight:700}
+
+/* ── 설정 ── */
+.settings-list{padding:10px}
+.settings-block{
+  background:var(--card);border-radius:var(--radius-md);
+  margin-bottom:10px;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.sb-title{
+  padding:11px 14px;
+  font-size:12.5px;font-weight:800;color:var(--text);
+  background:var(--card2);border-bottom:1px solid var(--border);
+}
+.sb-body{padding:12px 14px}
+.sb-desc{font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.sb-btn{
+  width:100%;padding:11px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-bottom:6px;
+}
+.sb-btn:last-child{margin-bottom:0}
+.sb-btn.primary{background:var(--yellow);color:var(--dark)}
+.sb-btn.primary:active{background:var(--yellow-dark)}
+.sb-btn.secondary{background:var(--card2);color:var(--text);border:1.5px solid var(--border)}
+.sb-btn.secondary:active{background:var(--yellow-light);border-color:var(--yellow)}
+.sb-btn.danger{background:#fef2f2;color:var(--red);border:1.5px solid #fecaca}
+.sb-btn.danger:active{background:#fee2e2}
+.people-edit-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.people-edit-item{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:var(--radius-sm);
+  background:var(--card2);border:1px solid var(--border);
+}
+.people-edit-item input{
+  flex:1;border:none;background:transparent;outline:none;
+  font-size:13px;font-weight:600;color:var(--text);
+  padding:3px 0;min-width:0;
+}
+.people-edit-rm{
+  width:28px;height:28px;border-radius:7px;
+  background:#fef2f2;color:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;flex-shrink:0;
+}
+.people-edit-rm:active{background:#fee2e2}
+.people-add-row{display:flex;gap:6px}
+.people-add-row input{
+  flex:1;padding:10px 12px;
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--card);
+  font-size:13px;outline:none;
+}
+.people-add-row input:focus{border-color:var(--yellow)}
+.people-add-row button{
+  padding:0 16px;border-radius:var(--radius-sm);
+  background:var(--yellow);color:var(--dark);
+  font-size:13px;font-weight:800;
+  display:flex;align-items:center;gap:4px;
+}
+
+/* ── 토스트 ── */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--minicart-h) + var(--safe-bottom) + 20px);
+  background:rgba(26,29,36,0.94);color:#fff;
+  padding:9px 16px;border-radius:22px;
+  font-size:12.5px;font-weight:600;
+  box-shadow:0 4px 16px rgba(0,0,0,0.25);
+  z-index:1000;opacity:0;pointer-events:none;
+  transition:opacity 0.18s,transform 0.18s;
+  max-width:88%;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+
+/* ── 작은 모달 ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,0.5);
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal-box{
+  background:var(--card);width:100%;max-width:340px;
+  border-radius:16px;padding:18px 16px 14px;
+  animation:popIn 0.15s ease-out;
+  box-shadow:0 12px 30px rgba(0,0,0,0.25);
+}
+@keyframes popIn{from{transform:scale(0.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-title{font-size:15px;font-weight:800;text-align:center;margin-bottom:8px;color:var(--text)}
+.modal-msg{
+  font-size:13px;color:var(--text);line-height:1.55;text-align:center;
+  margin-bottom:14px;white-space:pre-wrap;
+}
+.modal-row{display:flex;gap:7px}
+.modal-btn{
+  flex:1;height:44px;border-radius:11px;
+  font-size:13.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.modal-btn.confirm{background:var(--yellow);color:var(--dark)}
+.modal-btn.cancel{background:var(--card2);color:var(--muted);border:1.5px solid var(--border)}
+.modal-btn.danger{background:#fef2f2;color:var(--red);border:1.5px solid #fecaca}
+
+@media (max-width:340px){
+  .mr-btn{min-width:42px;padding:0 8px;font-size:11px}
+  .chip{font-size:12px;padding:0 10px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-title">
+    <div class="header-logo">M</div>
+    <span id="header-title-text">메가오더</span>
+  </div>
+  <div class="header-actions" id="header-actions">
+    <button class="h-icon-btn" onclick="showView('history')" aria-label="히스토리">📜</button>
+    <button class="h-icon-btn" onclick="showView('settings')" aria-label="설정">⚙️</button>
+  </div>
+</header>
+
+<div class="view active" id="view-menu">
+  <div class="sticky-top" id="sticky-top">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="search-input" placeholder="메뉴 검색 (예: 아메리카노)" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="search-clear" id="search-clear" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="chip-row" id="people-row"></div>
+    <div class="chip-row" id="cat-row"></div>
+  </div>
+  <div id="person-required" style="display:none">
+    <div class="person-required-banner">
+      <span style="font-size:16px">👆</span>
+      <span>먼저 사람을 선택한 후 메뉴를 담아주세요</span>
+    </div>
+  </div>
+  <div class="menu-list" id="menu-list"></div>
+</div>
+
+<div class="view no-minicart" id="view-history">
+  <div class="history-list" id="history-content"></div>
+</div>
+
+<div class="view no-minicart" id="view-settings">
+  <div class="settings-list">
+    <div class="settings-block">
+      <div class="sb-title">👥 사람 관리</div>
+      <div class="sb-body">
+        <div class="sb-desc">주문에 참여할 사람들을 관리해요. ✕ 버튼으로 삭제할 수 있어요.</div>
+        <div class="people-edit-list" id="people-edit-list"></div>
+        <div class="people-add-row">
+          <input type="text" id="new-person-input" placeholder="이름 입력" maxlength="10">
+          <button onclick="addPerson()">＋ 추가</button>
+        </div>
+      </div>
+    </div>
+    <div class="settings-block">
+      <div class="sb-title">💾 데이터 백업 / 복원</div>
+      <div class="sb-body">
+        <div class="sb-desc">PC v1.5에서 내보낸 JSON 파일을 불러와서 동기화할 수 있어요. 핸드폰 데이터도 백업해서 다른 기기로 옮길 수 있어요.</div>
+        <button class="sb-btn primary" onclick="exportData()">📤 백업 파일 내보내기</button>
+        <label class="sb-btn secondary" style="cursor:pointer">
+          📥 백업 파일 가져오기
+          <input type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+        </label>
+        <div id="backup-stats" style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.6"></div>
+      </div>
+    </div>
+    <div class="settings-block">
+      <div class="sb-title" style="color:var(--red)">⚠️ 위험 영역</div>
+      <div class="sb-body">
+        <div class="sb-desc">모든 사용자 데이터(주문 히스토리, 사람 목록, 장바구니)를 삭제해요. 되돌릴 수 없어요.</div>
+        <button class="sb-btn danger" onclick="resetAllData()">🗑 전체 데이터 초기화</button>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:10.5px;color:var(--muted);padding:18px 0 30px;line-height:1.6">
+      📱 메가MGC커피 오더 모바일 v2.0<br>
+      PC v1.5와 데이터 백업 호환
+    </div>
+  </div>
+</div>
+
+<div class="mini-cart" id="mini-cart">
+  <button class="mini-cart-tap" onclick="openCartSheet()">
+    <div class="mc-handle"></div>
+    <div class="mc-icon">🛒</div>
+    <div class="mc-info">
+      <div class="mc-count" id="mc-count">0잔</div>
+      <div class="mc-detail" id="mc-detail">메뉴를 담아보세요</div>
+    </div>
+  </button>
+  <button class="mc-order-btn" onclick="showOrderConfirm()">✅ 주문</button>
+</div>
+
+<div class="sheet-overlay" id="sheet-overlay" onclick="closeCartSheet()"></div>
+<div class="sheet" id="cart-sheet">
+  <div class="sheet-handle-area" onclick="closeCartSheet()">
+    <div class="sheet-handle"></div>
+  </div>
+  <div class="sheet-head">
+    <div class="sheet-title" id="cart-sheet-title">🛒 장바구니</div>
+    <button class="sheet-close-btn" onclick="clearCartConfirm()">🗑 비우기</button>
+  </div>
+  <div class="sheet-body" id="cart-sheet-body"></div>
+  <div class="sheet-foot">
+    <button class="sheet-action-btn" onclick="showOrderConfirm()">
+      ✅ 주문 완료 <span id="cart-sheet-qty">0</span>잔
+    </button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_PRICES={'커피':3000,'티(Tea)':2500,'에이드 & 주스':2800,'스무디 & 프라페':3500,'디카페인':3000,'음료':3000,'푸드':3500};
+const CAT_EMOJI={'커피':'☕','티(Tea)':'🍵','에이드 & 주스':'🧃','스무디 & 프라페':'🥤','디카페인':'☕','음료':'🥛','푸드':'🍱'};
+const DRINK_EMOJI_MAP=[['딸기','🍓'],['수박','🍉'],['복숭아','🍑'],['망고','🥭'],['블루베리','🫐'],['포도','🍇'],['바나나','🍌'],['키위','🥝'],['자몽','🍊'],['레몬','🍋'],['사과','🍎'],['유자','🍋'],['귤','🍊'],['파인','🍍'],['초코','🍫'],['흑당','🧋'],['라떼','☕'],['아메리카노','☕'],['카페','☕'],['에스프레소','☕'],['콜드브루','🧊'],['모히또','🍃'],['콜라','🥤'],['요거트','🥛'],['밀크','🥛'],['스무디','🥤'],['프라페','🧋'],['퐁','🥤'],['에이드','🥂'],['주스','🍊'],['티','🍵'],['차','🍵'],['케이크','🍰'],['쿠키','🍪'],['빵','🍞'],['샌드위치','🥪'],['핫도그','🌭'],['파르페','🍨'],['마카롱','🟣']];
+function getDrinkEmoji(name){for(const[k,v]of DRINK_EMOJI_MAP){if(name.includes(k))return v}return'🥤'}
+
+// ══════════════════════════════════════════
+//  이미지 URL 관리
+// ══════════════════════════════════════════
+// customImgUrls: localStorage에 저장 {메뉴명: url}
+let customImgUrls={};
+let defaultImgUrl='';
+
+// 기본 제공 URL (메가MGC CDN - 브라우저 환경에 따라 로드 안될 수 있음)
+const BUILT_IN_IMGS={
+  // ── 커피
+  '초코젤라또 말차라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20251210155814_1765349894904_ps9wkFJ_kA.jpg',
+  '헛개리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320000737_1742396857693_ngpZI3EbLM.jpg',
+  '헛개리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320000925_1742396965069_ekSqAIVc1L.jpg',
+  '왕메가헛개리카노':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320001838_1742397518902_MCGDHqjxXi.jpg',
+  '할메가미숫커피':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240904234012_1725460812247_PgldrBOdUW.jpg',
+  '라이트 바닐라 아몬드라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240703154302_1719988982437_ZzHlEUdQwF.jpg',
+  '아메리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105645_1717984605982_8i5CoHU2NV.jpg',
+  '아메리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610133007_1717993807130_nwB5CATOJJ.jpg',
+  '메가리카노 (32oz)':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132223_1717993343456_4KESgpG57t.jpg',
+  '꿀아메리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104349_1717983829122_YzOyiQAOOg.jpg',
+  '꿀아메리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610133054_1717993854434_bTty_9u3br.jpg',
+  '바닐라아메리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104740_1717984060714__tk3s9Kb_s.jpg',
+  '바닐라아메리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610133038_1717993838652__Ax_Xwuz6T.jpg',
+  '헤이즐넛아메리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610110133_1717984893137_AqJAuHaq0t.jpg',
+  '헤이즐넛아메리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610133023_1717993823204_vNvExvVODX.jpg',
+  '카페라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105821_1717984701991_RUKCqSZ_HO.jpg',
+  '카페라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132819_1717993699956_cEyZRaBZh5.jpg',
+  '왕메가카페라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320004326_1742399006488_yI4cvwXy6N.jpg',
+  '바닐라라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104603_1717983963750_lApih2z1h0.jpg',
+  '바닐라라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132249_1717993369864_VIG6IR2byt.jpg',
+  '헤이즐넛라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610110117_1717984877061_sLiVRNPq6J.jpg',
+  '헤이즐넛라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240430104100_1714441260123_buRoeWVyce.jpg',
+  '연유라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132459_1717993499610_KiXcTR2q5P.jpg',
+  '연유라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105712_1717984632188_Lqh27degWu.jpg',
+  '큐브라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132523_1717993523193_4mNdkfnxvz.jpg',
+  '할메가커피':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113252_1717986772176_6c36zo5yuf.jpg',
+  '왕할메가커피':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610114915_1717987755314_1rAv8UqZUm.jpg',
+  '에스프레소':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105357_1717984437294_AduuhU3VyW.jpg',
+  '에스프레소 도피오':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105413_1717984453131_1es5v0RxH2.jpg',
+  '카라멜마끼아또_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105805_1717984685954_T1qos0ocDV.jpg',
+  '카라멜마끼아또_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132714_1717993634339_dshEGyCDsC.jpg',
+  '카페모카_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105838_1717984718108_ZB6aalHqIU.jpg',
+  '카페모카_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132727_1717993647297_GiQ8g7jOCk.jpg',
+  '카푸치노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105852_1717984732750_WEt0KXVcnQ.jpg',
+  '카푸치노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132739_1717993659672_JFeCQ5qV53.jpg',
+  '콜드브루오리지널_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105941_1717984781078_rdCUXhwycL.jpg',
+  '콜드브루오리지널_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132948_1717993788811_j_eYzA1Esd.jpg',
+  '콜드브루라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105923_1717984763591_cKSGllWUzt.jpg',
+  '콜드브루라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132935_1717993775051_eflW8NpTDq.jpg',
+  // ── 티(Tea)
+  '유자생강차':'https://img.79plus.co.kr/megahp/manager/upload/menu/20251106022624_1762363584516_gmIV9uXczk.png',
+  '상큼 리치티_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20241106234009_1730904009276_fu30eMash6.jpg',
+  '상큼 리치티_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20241106234210_1730904130583_8wBT7nkLrL.jpg',
+  '왕메가사과유자':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320004730_1742399250273_UPT0oK5fSb.jpg',
+  '왕메가아이스티':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113625_1717986985834_J_PTjRFq7P.jpg',
+  '제로 복숭아 아이스티':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113548_1717986948917_wK8B5fR4h5.jpg',
+  '유자차_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105725_1717984645282_YfXeYsJzVV.jpg',
+  '유자차_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610115050_1717987850728_2zPgDAyVmu.jpg',
+  '레몬차_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105600_1717984560889__UGBqFya7F.jpg',
+  '레몬차_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610114530_1717987530809_R6DsXnSZN_.jpg',
+  '자몽차_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105747_1717984667913_eDh3AjWACb.jpg',
+  '자몽차_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132550_1717993550755_D158pZtb1K.jpg',
+  '사과유자차_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105629_1717984589552_V9ta2Qw90q.jpg',
+  '사과유자차_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132332_1717993412234_5kkTR1DkNH.jpg',
+  '허니자몽블랙티_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610110100_1717984860663_v7Af5f77sc.jpg',
+  '허니자몽블랙티_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113215_1717986735582_1qL_k3FLJ6.jpg',
+  '녹차_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104441_1717983881331_6kaOJy5ayw.jpg',
+  '녹차_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610112857_1717986537987_H1q4z1rnt2.jpg',
+  '얼그레이_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105659_1717984619283_Ssc082a5GK.jpg',
+  '얼그레이_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132511_1717993511025_ChoqheNJQf.jpg',
+  '캐모마일_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105908_1717984748214_qc34s7Vkq5.jpg',
+  '캐모마일_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132753_1717993673758__j_omi1oWY.jpg',
+  '페퍼민트_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610110026_1717984826888_gfP6LsxEV3.jpg',
+  '페퍼민트_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610115138_1717987898720_OdAWvoBqNh.jpg',
+  '복숭아아이스티':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132446_1717993486995_hvfli27vPn.jpg',
+  // ── 에이드 & 주스
+  '제로 부스트 에이드':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320002931_1742398171188_QX5SewCVs4.jpg',
+  '블루베리플럼주스':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320003308_1742398388471_NLtoviExwY.jpg',
+  '골드키위주스':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320003451_1742398491079_wWQva965Sn.jpg',
+  '딸기주스':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610114741_1717987661472_LqJw6WITHO.jpg',
+  '딸기바나나주스':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610114817_1717987697259_APSvRawmJi.jpg',
+  '레몬에이드':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610114557_1717987557279_GKXThr0HAc.jpg',
+  '블루레몬에이드':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132302_1717993382502_3JianCydlm.jpg',
+  '자몽에이드':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260318150836_1773814116733_8c9H4Rw3gH.png',
+  '청포도에이드':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610115123_1717987883226_DMMQB84jmS.jpg',
+  '메가에이드':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610115027_1717987827980_oPj14Xi9y1.jpg',
+  '라임모히또':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132145_1717993305587_JyUa7vPj3s.jpg',
+  '체리콜라':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260112140953_1768194593743_H_mUOKjS42.png',
+  '꿀수박주스':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429172504_1777451104073_ubR01Dh_wM.png',
+  '저당 꿀배 XO야쿠르트':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260401192153_1775038913170_2UFRSEFHv0.png',
+  'M망고 G구아바 C캐럿 주스':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260311190334_1773223414602_XUZ6HiSMN1.png',
+  'ARIH 듀얼바이오틱 소다 레드 루비 갈로어':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260604210115_1780574475408_4CvZdY5F9E.png',
+  'ARIH 듀얼바이오틱 소다 포지티브 오렌지':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260604210526_1780574726295_ldS4q_W8ek.png',
+  'ARIH 듀얼바이오틱 소다 클리어레몬':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260605000738_1780585658684_eFPxfdhaWp.png',
+  'ARIH 듀얼바이오틱 소다 피치망고 호라이즌':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260604210410_1780574650849_ge2Rbb2mCd.png',
+  'ARIH 포스트바이오틱 에너지 드링크 레몬크레스트':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260604205718_1780574238227_vre8909Ms_.png',
+  'ARIH 포스트바이오틱 에너지 드링크 오렌지아워':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260604205615_1780574175202_LHw12vYQ6H.png',
+  'ARIH 포스트바이오틱 에너지 드링크 트로피칼웨이브':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260605103322_1780623202696_F8N06YR5cD.png',
+  // ── 스무디 & 프라페
+  '그린키위 콕콕 딸키스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20251226202021_1766748021154_Q8w6zFlJH3.png',
+  '밀크쉐이크':'https://img.79plus.co.kr/megahp/manager/upload/menu/20251210220621_1765371981583_lnOltIAEKR.png',
+  '귤 톡톡 젤리스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320003615_1742398575781_Dy89tEHQTL.jpg',
+  '코코넛 커피 스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132830_1717993710301_PxTeTM9Suh.jpg',
+  '골드망고스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610112826_1717986506337_AauGwyguRG.jpg',
+  '딸기요거트스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132117_1717993277823_KRGDVA4aeJ.jpg',
+  '망고요거트스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132210_1717993330781_04rKlgIKk6.jpg',
+  '블루베리요거트스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320003134_1742398294871_z9t_oXfbA6.jpg',
+  '플레인요거트스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240612101151_1718154711606_iC5h64zrID.jpg',
+  '애플머스캣 요거트스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260311190031_1773223231649_LjyoSCUPzU.png',
+  '수박소르베 밀키 스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429172642_1777451202647_pSL9jKZaL6.png',
+  '수박 리치코코 슬러시':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429172827_1777451307817_3OM_KV_54e.png',
+  '파인망고코코 스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429173000_1777451400716_gEDa5liT8h.png',
+  '자몽 톡톡 스무디':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429173124_1777451484221_DbGYiTq_EF.png',
+  '쿠키프라페':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610115315_1717987995816_oiPZ2u5dJr.jpg',
+  '딸기쿠키프라페':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132048_1717993248890_NW1QEUmFtQ.jpg',
+  '녹차프라페':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260318150847_1773814127229_oIDmdAQwND.png',
+  '리얼초코프라페':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132157_1717993317456_RCHCZKkudt.jpg',
+  '민트프라페':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610115353_1717988033471_n8WL4rST4C.jpg',
+  '커피프라페':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132804_1717993684465__jH6f5a2VM.jpg',
+  '딸기퐁크러쉬':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132132_1717993292542_TOXDd7N_72.jpg',
+  '바나나퐁크러쉬':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132238_1717993358631_MGPEpkvNh1.jpg',
+  '초코허니퐁크러쉬':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132651_1717993611266_QFRonrkBzf.jpg',
+  '플레인퐁크러쉬':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113328_1717986808464_JOQsVpbWKq.jpg',
+  // ── 디카페인
+  '디카페인 헛개리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320002019_1742397619030_g5iEBTRsp7.jpg',
+  '디카페인 헛개리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320002154_1742397714997_gJNgLAlBgB.jpg',
+  '디카페인 왕메가헛개리카노':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320002658_1742398018940_tQcZf5VEmt.jpg',
+  '디카페인 라이트 바닐라 아몬드라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250402185107_1743587467742_jeeQmgRshX.jpg',
+  '디카페인 왕메가카페라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320004527_1742399127150_aZXw3Wbf4H.jpg',
+  '디카페인 아메리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105207_1717984327186_Sgj9kfKYCi.jpg',
+  '디카페인 아메리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240612101052_1718154652699_a0ElVTNb16.jpg',
+  '디카페인 메가리카노':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610115001_1717987801368_av938eflM8.jpg',
+  '디카페인 꿀아메리카노':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610131949_1717993189396_pb_H77_7AM.jpg',
+  '디카페인 바닐라 아메리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104650_1717984010944__Ck8jyuaDL.jpg',
+  '디카페인 바닐라 아메리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610131932_1717993172929_VUtwLd_LyN.jpg',
+  '디카페인 헤이즐넛 아메리카노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105046_1717984246492_KeavFH2VTO.jpg',
+  '디카페인 헤이즐넛 아메리카노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610131835_1717993115036_XaPndW7UkR.jpg',
+  '디카페인 카페라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105117_1717984277710_7BjonXSBFE.jpg',
+  '디카페인 바닐라라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104630_1717983990934_v3HPYN93uK.jpg',
+  '디카페인 바닐라라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113234_1717986754069_tSPQqoiPj6.jpg',
+  '디카페인 헤이즐넛 라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105007_1717984207073_HqCto2mw3y.jpg',
+  '디카페인 헤이즐넛 라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132034_1717993234457_aGDHQ0U0Ap.jpg',
+  '디카페인 연유라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105224_1717984344775_9iKsKownRh.jpg',
+  '디카페인 연유라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610131759_1717993079921_A7Gr7qp0g2.jpg',
+  '콜드브루디카페인라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132902_1717993742550_EBciHOxu2w.jpg',
+  '콜드브루디카페인라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105453_1717984493950_uK1VQNQ6kc.jpg',
+  '디카페인 카라멜마끼아또_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105238_1717984358779_MvgzcNlZdI.jpg',
+  '디카페인 카라멜마끼아또_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610131917_1717993157515_k1yeakRwwv.jpg',
+  '디카페인 카페모카_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105145_1717984305671_2_yE7sXma9.jpg',
+  '디카페인 카페모카_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240612101114_1718154674451_BGo4AZa57r.jpg',
+  '디카페인 카푸치노_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105545_1717984545629_CaGhOpvAnm.jpg',
+  '디카페인 카푸치노_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132018_1717993218605_64Ij4AhmCE.jpg',
+  '디카페인 에스프레소':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610110159_1717984919074_jg4RYBdr_J.jpg',
+  '콜드브루디카페인_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132920_1717993760751_69WHioWjnb.jpg',
+  '콜드브루디카페인_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105522_1717984522154_Wf1ds9riaV.jpg',
+  // ── 음료
+  '딸기라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250116001724_1736954244791_8qDsY0gj14.jpg',
+  '왕메가초코':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610114853_1717987733636_Uq2ZKYINXZ.jpg',
+  '오레오초코라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132638_1717993598875_AQ4q6GUaJD.jpg',
+  '흑당버블밀크티라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610112956_1717986596859_dSAYDVVaV2.jpg',
+  '고구마라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104240_1717983760778_agCooQEUb4.jpg',
+  '고구마라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610112707_1717986427949_WKHpsJWXlk.jpg',
+  '곡물라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104323_1717983803197_Dpwa_RK4_F.jpg',
+  '곡물라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610112734_1717986454714_tTXJ2aV1O8.jpg',
+  '토피넛라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105954_1717984794244_2JeEMNYiCL.jpg',
+  '토피넛라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132535_1717993535868_Dk0SpiNnAo.jpg',
+  '녹차라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610104456_1717983896154_TxgXQHRHiM.jpg',
+  '녹차라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610112917_1717986557781__XIcwRbg0h.jpg',
+  '로얄밀크티라떼_HOT':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610105616_1717984576627_IStTaWZY3_.jpg',
+  '로얄밀크티라떼_ICE':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610115251_1717987971895_crJlbiHg7t.jpg',
+  '흑당밀크티라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113123_1717986683549_Q8E9tuNYJL.jpg',
+  '흑당라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113159_1717986719673_UjpcQYhtmh.jpg',
+  '흑당버블라떼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610113023_1717986623453_FuG0kt97Jg.jpg',
+  '핫초코':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610110045_1717984845295_sGoEnUlQpO.jpg',
+  '아이스초코':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240610132420_1717993460739_Yi5zAd90Og.jpg',
+  '제로 레몬말차 아이스티':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429173244_1777451564019_W1OpjQHJz4.png',
+  // ── 푸드
+  '팥빙 젤라또 파르페':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429173810_1777451890427_dQzGJ_oPYZ.png',
+  '말차 젤라또 팥빙 파르페':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429175450_1777452890749_BZFh5XZcyw.png',
+  '메가베리 아사이볼':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250110194433_1736505873493_vTcz8ed6Rq.jpg',
+  '요거젤라또 초코베리믹스':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250902171808_1756801088394_2yZlbc_jH9.jpg',
+  '요거젤라또 씨리얼 초코베리믹스':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250908170052_1757318452379_UdCOJe6_mQ.jpg',
+  '아이스 허니 와앙 슈':'https://img.79plus.co.kr/megahp/manager/upload/menu/20220701142420_1656653060846_ob6NNIwqms.jpg',
+  '딸기요거트 마카롱':'https://img.79plus.co.kr/megahp/manager/upload/menu/20220705085416_1656978856454_Kw1OdkbtV9.jpg',
+  '메가초코 마카롱':'https://img.79plus.co.kr/megahp/manager/upload/menu/20220705085545_1656978945732_Vl3Pze8Xyu.jpg',
+  '유니콘프라페 마카롱':'https://img.79plus.co.kr/megahp/manager/upload/menu/20220701145226_1656654746047_8GnuldVXSW.jpg',
+  '호빵맨 초코 케이크 & 스퀴시 키링 세트':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260410163912_1775806752955_2iNvfbj08l.webp',
+  '호빵맨 초코 케이크&스퀴시 키링 세트':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260410163912_1775806752955_2iNvfbj08l.webp',
+  '로얄 밀크티 스모어 쿠키':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320005852_1742399932597_9UYpIwMrhd.jpg',
+  '초코스모어쿠키':'https://img.79plus.co.kr/megahp/manager/upload/menu/20220701140929_1656652169641_bB76y9JSan.jpg',
+  '버터가 쫀득해떡':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260407215938_1775566778053_U6yDWuVmpF.jpg',
+  '치즈 품은 감자빵':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320005157_1742399517427_uoFbqBXPkO.jpg',
+  '버터버터 뜯어먹는 식빵':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240417234653_1713365213109_YIiw20Sqko.jpg',
+  '멕시칸 미트칠리 핫도그':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250703012213_1751473333921_ZZHtR_7H8e.jpg',
+  '와앙메리칸 뽀득 핫도그':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250108231358_1736345638266_a6CINREE7t.jpg',
+  '엠지씨네 메가칩':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250320005316_1742399596516_AFzCgw1nOL.jpg',
+  '햄앤치즈샌드위치':'https://img.79plus.co.kr/megahp/manager/upload/menu/20250108231729_1736345849403_OiksxJxDsr.jpg',
+  '바질 치폴레치킨 치아바타':'https://img.79plus.co.kr/megahp/manager/upload/menu/20241106235300_1730904780627_L90knTCquS.jpg',
+  '핫 치킨&딥치즈 치아바타':'https://img.79plus.co.kr/megahp/manager/upload/menu/20240313214620_1710333980384_G7J1lIUmNH.jpg',
+  '딥치즈 불고기 베이크':'https://img.79plus.co.kr/megahp/manager/upload/menu/20251210221138_1765372298850_VHrPG40Uqa.png',
+  '엠지씨네 통쏘시지 김볶밥':'https://img.79plus.co.kr/megahp/manager/upload/menu/20260429175637_1777452997887__KbW9yzMUa.png',
+};
+
+function getImgUrl(name, type){
+  const t=(type||'').toUpperCase().replace(/\s/g,'').replace('/','');
+  // 1순위: 커스텀 온도별
+  if(t==='HOT'&&customImgUrls[name+'_HOT']) return customImgUrls[name+'_HOT'].trim();
+  if(t==='ICE'&&customImgUrls[name+'_ICE']) return customImgUrls[name+'_ICE'].trim();
+  // 2순위: 커스텀 공통
+  if(customImgUrls[name]&&customImgUrls[name].trim()) return customImgUrls[name].trim();
+  // 3순위: 내장 온도별 (★ 핵심: BUILT_IN에도 _HOT/_ICE 키 조회)
+  if(t==='HOT'&&BUILT_IN_IMGS[name+'_HOT']) return BUILT_IN_IMGS[name+'_HOT'];
+  if(t==='ICE'&&BUILT_IN_IMGS[name+'_ICE']) return BUILT_IN_IMGS[name+'_ICE'];
+  // 4순위: 내장 공통
+  if(BUILT_IN_IMGS[name]) return BUILT_IN_IMGS[name];
+  return null;
+}
+
+function loadImgSettings(){
+  try{const c=localStorage.getItem('megaImgUrls');if(c)customImgUrls=JSON.parse(c)}catch(e){}
+  try{const d=localStorage.getItem('megaDefaultImg');if(d)defaultImgUrl=d}catch(e){}
+}
+function saveImgSettings(){
+  safeSetItem('megaImgUrls',JSON.stringify(customImgUrls));
+  safeSetItem('megaDefaultImg',defaultImgUrl);
+}
+
+// ══════════════════════════════════════════
+//  메뉴 데이터
+// ══════════════════════════════════════════
+let MENU_DATA={
+  '커피':{
+    '시즌/스페셜 메뉴':[
+      {name:'초코젤라또 말차라떼',type:'ICE',desc:'진하고 꾸덕한 초코 젤라또와 제주산 말차, 블렌딩 커피가 어우러진 말차 에스프레소 라떼'},
+      {name:'헛개리카노',type:'HOT/ICE',desc:'국내산 헛개수와 아메리카노를 블렌딩한 고소한 커피'},
+      {name:'왕메가헛개리카노',type:'ICE',desc:'헛개수와 아메리카노를 블렌딩한 대용량 커피'},
+      {name:'할메가미숫커피',type:'ICE',desc:'미숫가루와 달달한 믹스커피의 조합'},
+      {name:'라이트 바닐라 아몬드라떼',type:'ICE',desc:'아몬드브리즈와 라이트 바닐라 시럽으로 만든 비건 라떼'}
+    ],
+    '아메리카노':[
+      {name:'아메리카노',type:'HOT/ICE',desc:'메가MGC커피의 대표 스탠다드 커피'},
+      {name:'메가리카노 (32oz)',type:'ICE',desc:'960ml 대용량 아메리카노'},
+      {name:'꿀아메리카노',type:'HOT/ICE',desc:'아메리카노에 사양벌꿀을 더한 달콤한 커피'},
+      {name:'바닐라아메리카노',type:'HOT/ICE',desc:'바닐라 향과 달콤함이 더해진 커피'},
+      {name:'헤이즐넛아메리카노',type:'HOT/ICE',desc:'헤이즐넛 향이 풍부한 커피'}
+    ],
+    '라떼':[
+      {name:'카페라떼',type:'HOT/ICE',desc:'에스프레소와 우유의 기본 라떼'},
+      {name:'왕메가카페라떼',type:'ICE',desc:'왕메가 사이즈 카페라떼'},
+      {name:'바닐라라떼',type:'HOT/ICE',desc:'바닐라 향이 풍부한 달콤한 라떼'},
+      {name:'헤이즐넛라떼',type:'HOT/ICE',desc:'헤이즐넛 향이 더해진 라떼'},
+      {name:'연유라떼',type:'HOT/ICE',desc:'연유의 달콤함이 돋보이는 라떼'},
+      {name:'큐브라떼',type:'ICE',desc:'커피 큐브가 녹을수록 진해지는 라떼'}
+    ],
+    '시그니처 커피':[
+      {name:'할메가커피',type:'ICE',desc:'달달한 믹스커피 스타일의 시원한 커피'},
+      {name:'왕할메가커피',type:'ICE',desc:'할메가커피의 대용량 버전'}
+    ],
+    '에스프레소':[
+      {name:'에스프레소',type:'HOT',desc:'원두의 향미를 그대로 즐기는 기본 에스프레소'},
+      {name:'에스프레소 도피오',type:'HOT',desc:'더블샷 에스프레소'}
+    ],
+    '달콤한 커피':[
+      {name:'카라멜마끼아또',type:'HOT/ICE',desc:'카라멜과 에스프레소가 어우러진 커피'},
+      {name:'카페모카',type:'HOT/ICE',desc:'초코와 휘핑크림이 더해진 달콤한 커피'},
+      {name:'카푸치노',type:'HOT/ICE',desc:'우유 거품과 시나몬 파우더가 특징'}
+    ],
+    '콜드브루':[
+      {name:'콜드브루오리지널',type:'HOT/ICE',desc:'장시간 추출한 깔끔한 콜드브루'},
+      {name:'콜드브루라떼',type:'HOT/ICE',desc:'콜드브루와 우유가 어우러진 라떼'}
+    ]
+  },
+  '티(Tea)':{
+    '시즌/스페셜 티':[
+      {name:'유자생강차',type:'HOT',desc:'유자청의 상큼달콤함과 생강의 은은한 매콤함이 어우러진 과일티'},
+      {name:'상큼 리치티',type:'HOT/ICE',desc:'리치, 라임, 망고스틴 베이스에 레드 커런트와 로즈마리를 더한 상큼한 과일티'},
+      {name:'왕메가사과유자',type:'ICE',desc:'애플티의 향긋함과 유자청의 상큼달콤함을 담은 왕메가사이즈 과일티'},
+      {name:'왕메가아이스티',type:'ICE',desc:'복숭아 향이 더해진 32oz 대용량 아이스티'},
+      {name:'제로 복숭아 아이스티',type:'ICE',desc:'제로슈가·제로칼로리로 즐기는 복숭아 아이스티'}
+    ],
+    '과일차':[
+      {name:'유자차',type:'HOT/ICE',desc:'상큼달콤한 유자를 듬뿍 넣은 과일티'},
+      {name:'레몬차',type:'HOT/ICE',desc:'비타민C가 풍부한 상큼한 레몬티'},
+      {name:'자몽차',type:'HOT/ICE',desc:'달콤쌉싸름한 자몽의 풍미를 담은 과일티'},
+      {name:'사과유자차',type:'HOT/ICE',desc:'애플티와 유자청의 조화를 담은 과일티'},
+      {name:'허니자몽블랙티',type:'HOT/ICE',desc:'꿀에 절인 자몽과 홍차가 어우러진 과일티'}
+    ],
+    '허브티 & 전통차':[
+      {name:'녹차',type:'HOT/ICE',desc:'국내산 녹차의 고소한 감칠맛과 부드러운 목넘김'},
+      {name:'얼그레이',type:'HOT/ICE',desc:'홍차 특유의 풍부한 향을 즐길 수 있는 티'},
+      {name:'캐모마일',type:'HOT/ICE',desc:'산뜻한 풀내음으로 편안함을 주는 허브티'},
+      {name:'페퍼민트',type:'HOT/ICE',desc:'청량한 멘톨향이 인상적인 허브티'}
+    ],
+    '아이스티':[
+      {name:'복숭아아이스티',type:'ICE',desc:'깊게 우려낸 홍차와 달콤한 복숭아 향이 어우러진 인기 음료'},
+      {name:'왕메가아이스티',type:'ICE',desc:'복숭아 아이스티를 대용량으로 즐길 수 있는 32oz 음료'},
+      {name:'제로 복숭아 아이스티',type:'ICE',desc:'제로슈가·제로칼로리 복숭아 아이스티'},
+      {name:'제로 레몬말차 아이스티',type:'ICE',desc:'말차와 레몬을 더한 제로슈가·제로칼로리 아이스티'}
+    ]
+  },
+  '에이드 & 주스':{
+    '시즌/스페셜 음료':[
+      {name:'제로 부스트 에이드',type:'ICE',desc:'타우린 1,000mg이 함유된 제로 칼로리 에너지드링크 맛 에이드'},
+      {name:'블루베리플럼주스',type:'ICE',desc:'블루베리와 플럼, 프리바이오틱스를 더한 건강 블렌딩 주스'},
+      {name:'골드키위주스',type:'ICE',desc:'프리미엄 골드키위와 밀크씨슬을 더한 건강 블렌딩 주스'},
+      {name:'딸기주스',type:'ICE',desc:'딸기주스에 피쉬 콜라겐을 더한 건강 블렌딩 주스'},
+      {name:'꿀수박주스',type:'ICE',desc:'100% 수박 착즙원액과 달콤한 꿀을 더한 여름 시즌 주스'},
+      {name:'저당 꿀배 XO야쿠르트',type:'ICE',desc:'저당 꿀배 맛 야쿠르트 XO 블렌딩 음료'},
+      {name:'M망고 G구아바 C캐럿 주스',type:'ICE',desc:'망고·구아바·당근을 블렌딩한 건강 주스'},
+      {name:'애플머스캣 요거트스무디',type:'ICE',desc:'사과와 샤인머스캣을 요거트와 함께 블렌딩한 스무디'},
+      {name:'ARIH 듀얼바이오틱 소다 레드 루비 갈로어',type:'ICE',desc:'듀얼 바이오틱 소다 레드 루비 갈로어'},
+      {name:'ARIH 듀얼바이오틱 소다 포지티브 오렌지',type:'ICE',desc:'듀얼 바이오틱 소다 포지티브 오렌지'},
+      {name:'ARIH 듀얼바이오틱 소다 클리어레몬',type:'ICE',desc:'듀얼 바이오틱 소다 클리어레몬'},
+      {name:'ARIH 듀얼바이오틱 소다 피치망고 호라이즌',type:'ICE',desc:'듀얼 바이오틱 소다 피치망고 호라이즌'},
+      {name:'ARIH 포스트바이오틱 에너지 드링크 레몬크레스트',type:'ICE',desc:'포스트바이오틱 에너지 드링크 레몬크레스트'},
+      {name:'ARIH 포스트바이오틱 에너지 드링크 오렌지아워',type:'ICE',desc:'포스트바이오틱 에너지 드링크 오렌지아워'},
+      {name:'ARIH 포스트바이오틱 에너지 드링크 트로피칼웨이브',type:'ICE',desc:'포스트바이오틱 에너지 드링크 트로피칼웨이브'}
+    ],
+    '과일 주스':[
+      {name:'딸기주스',type:'ICE',desc:'새콤달콤한 딸기에 피쉬 콜라겐을 더한 과일 주스'},
+      {name:'딸기바나나주스',type:'ICE',desc:'상큼한 딸기와 부드러운 바나나가 어우러진 과일 음료'},
+      {name:'블루베리플럼주스',type:'ICE',desc:'블루베리와 플럼의 새콤달콤한 풍미가 살아있는 주스'},
+      {name:'골드키위주스',type:'ICE',desc:'상큼달콤한 골드키위를 활용한 과일 주스'}
+    ],
+    '에이드':[
+      {name:'레몬에이드',type:'ICE',desc:'레몬의 상큼함과 탄산의 청량함이 어우러진 에이드'},
+      {name:'블루레몬에이드',type:'ICE',desc:'레몬에이드에 블루큐라소 향미를 더한 에이드'},
+      {name:'자몽에이드',type:'ICE',desc:'자몽의 달콤쌉싸름함과 탄산이 조화로운 에이드'},
+      {name:'청포도에이드',type:'ICE',desc:'청포도의 달콤함과 탄산의 상쾌함이 특징인 에이드'},
+      {name:'메가에이드',type:'ICE',desc:'레몬·라임·자몽의 3가지 맛을 담은 시그니처 에이드'}
+    ],
+    '모히또 & 스페셜 탄산음료':[
+      {name:'라임모히또',type:'ICE',desc:'라임과 애플민트가 어우러진 무알콜 모히또'},
+      {name:'체리콜라',type:'ICE',desc:'체리의 새콤함과 콜라의 청량감을 함께 즐기는 음료'}
+    ]
+  },
+  '스무디 & 프라페':{
+    '시즌/스페셜 메뉴':[
+      {name:'그린키위 콕콕 딸키스무디',type:'ICE',desc:'진한 딸기청과 키위씨가 콕콕 박힌 그린키위 스무디'},
+      {name:'밀크쉐이크',type:'ICE',desc:'우유의 부드러움과 달콤함을 진하게 담은 음료'},
+      {name:'귤 톡톡 젤리스무디',type:'ICE',desc:'상큼한 귤 과육과 몽글몽글한 젤리가 어우러진 스무디'},
+      {name:'코코넛 커피 스무디',type:'ICE',desc:'커피와 코코넛의 달콤쌉싸름한 조화가 매력적인 스무디'},
+      {name:'수박소르베 밀키 스무디',type:'ICE',desc:'수박 소르베와 밀크 코코 스무디가 어우러진 여름 음료'},
+      {name:'수박 리치코코 슬러시',type:'ICE',desc:'수박과 리치, 코코넛이 어우러진 상큼한 슬러시'},
+      {name:'파인망고코코 스무디',type:'ICE',desc:'파인애플·망고·코코넛을 블렌딩한 트로피칼 스무디'},
+      {name:'자몽 톡톡 스무디',type:'ICE',desc:'자몽의 상큼함과 탄산감이 살아있는 스무디'}
+    ],
+    '과일 스무디':[
+      {name:'골드망고스무디',type:'ICE',desc:'골드망고의 진한 풍미가 살아있는 상큼달콤 스무디'},
+      {name:'딸기요거트스무디',type:'ICE',desc:'딸기와 요거트가 어우러진 상큼한 스무디'},
+      {name:'망고요거트스무디',type:'ICE',desc:'망고의 달콤함과 요거트의 산뜻함이 조화를 이루는 스무디'},
+      {name:'블루베리요거트스무디',type:'ICE',desc:'블루베리와 요거트의 새콤달콤한 조화'},
+      {name:'플레인요거트스무디',type:'ICE',desc:'요거트 본연의 새콤달콤함을 즐길 수 있는 스무디'},
+      {name:'그린키위 콕콕 딸키스무디',type:'ICE',desc:'딸기와 키위의 상큼함이 가득한 과일 스무디'}
+    ],
+    '프라페':[
+      {name:'쿠키프라페',type:'ICE',desc:'오레오 쿠키와 바닐라가 어우러진 달콤한 프라페'},
+      {name:'딸기쿠키프라페',type:'ICE',desc:'딸기와 오레오 쿠키가 조화를 이루는 프라페'},
+      {name:'녹차프라페',type:'ICE',desc:'향긋한 녹차와 우유, 휘핑크림이 어우러진 프라페'},
+      {name:'리얼초코프라페',type:'ICE',desc:'진한 초코소스와 바닐라의 달콤한 프라페'},
+      {name:'민트프라페',type:'ICE',desc:'민트와 초콜릿칩의 상쾌한 조화가 특징인 프라페'},
+      {name:'커피프라페',type:'ICE',desc:'에스프레소와 쿠키, 바닐라가 어우러진 커피 프라페'}
+    ],
+    '퐁크러쉬':[
+      {name:'딸기퐁크러쉬',type:'ICE',desc:'딸기와 퐁 시리얼을 블렌딩한 달콤한 프라페'},
+      {name:'바나나퐁크러쉬',type:'ICE',desc:'바나나와 퐁 시리얼의 부드러운 조화'},
+      {name:'초코허니퐁크러쉬',type:'ICE',desc:'초코와 퍼프허니 시리얼이 어우러진 프라페'},
+      {name:'플레인퐁크러쉬',type:'ICE',desc:'우유와 죠리퐁 시리얼로 만든 시원한 프라페'}
+    ]
+  },
+  '디카페인':{
+    '시즌/스페셜 메뉴':[
+      {name:'디카페인 헛개리카노',type:'HOT/ICE',desc:'국내산 헛개수와 디카페인 아메리카노를 블렌딩한 고소한 커피'},
+      {name:'디카페인 왕메가헛개리카노',type:'ICE',desc:'헛개수와 디카페인 아메리카노를 블렌딩한 대용량 커피'},
+      {name:'디카페인 라이트 바닐라 아몬드라떼',type:'ICE',desc:'아몬드브리즈와 라이트 바닐라 시럽으로 만든 비건 디카페인 라떼'},
+      {name:'디카페인 왕메가카페라떼',type:'ICE',desc:'왕메가 사이즈로 즐기는 디카페인 카페라떼'}
+    ],
+    '디카페인 아메리카노':[
+      {name:'디카페인 아메리카노',type:'HOT/ICE',desc:'카페인 부담 없이 즐기는 기본 디카페인 커피'},
+      {name:'디카페인 메가리카노',type:'ICE',desc:'960ml 대용량 디카페인 아메리카노'},
+      {name:'디카페인 꿀아메리카노',type:'HOT/ICE',desc:'벌꿀의 달콤함이 더해진 디카페인 커피'},
+      {name:'디카페인 바닐라 아메리카노',type:'HOT/ICE',desc:'바닐라 향과 달콤함을 담은 디카페인 커피'},
+      {name:'디카페인 헤이즐넛 아메리카노',type:'HOT/ICE',desc:'헤이즐넛 향이 풍부한 디카페인 커피'}
+    ],
+    '디카페인 라떼':[
+      {name:'디카페인 카페라떼',type:'HOT/ICE',desc:'디카페인 에스프레소와 우유가 어우러진 라떼'},
+      {name:'디카페인 바닐라라떼',type:'HOT/ICE',desc:'바닐라 향이 가득한 달콤한 디카페인 라떼'},
+      {name:'디카페인 헤이즐넛 라떼',type:'HOT/ICE',desc:'헤이즐넛 향을 더한 디카페인 라떼'},
+      {name:'디카페인 연유라떼',type:'HOT/ICE',desc:'연유의 달콤함이 돋보이는 디카페인 라떼'},
+      {name:'콜드브루디카페인라떼',type:'HOT/ICE',desc:'디카페인 콜드브루와 우유가 어우러진 라떼'}
+    ],
+    '디카페인 스페셜 커피':[
+      {name:'디카페인 카라멜마끼아또',type:'HOT/ICE',desc:'카라멜과 디카페인 에스프레소가 어우러진 커피'},
+      {name:'디카페인 카페모카',type:'HOT/ICE',desc:'초코와 휘핑크림을 더한 달콤한 디카페인 커피'},
+      {name:'디카페인 카푸치노',type:'HOT/ICE',desc:'우유 거품과 시나몬이 더해진 디카페인 커피'}
+    ],
+    '디카페인 에스프레소':[{name:'디카페인 에스프레소',type:'HOT',desc:'디카페인으로 즐기는 에스프레소'}],
+    '디카페인 콜드브루':[
+      {name:'콜드브루디카페인',type:'HOT/ICE',desc:'원두 본연의 향미를 살린 디카페인 콜드브루'},
+      {name:'콜드브루디카페인라떼',type:'HOT/ICE',desc:'콜드브루에 우유를 더한 디카페인 라떼'}
+    ]
+  },
+  '음료':{
+    '시즌/스페셜 음료':[
+      {name:'딸기라떼',type:'ICE',desc:'딸기 과육이 풍부하게 들어간 산뜻하고 달콤한 아이스 라떼'},
+      {name:'왕메가초코',type:'ICE',desc:'진한 초코소스와 우유가 어우러진 32oz 대용량 초코 음료'},
+      {name:'오레오초코라떼',type:'ICE',desc:'진한 초코와 오레오를 블렌딩한 달콤한 초코 라떼'},
+      {name:'흑당버블밀크티라떼',type:'ICE',desc:'얼그레이 밀크티에 흑당과 흑당 버블을 더한 음료'}
+    ],
+    '라떼':[
+      {name:'고구마라떼',type:'HOT/ICE',desc:'달콤한 고구마와 우유가 어우러진 든든한 라떼'},
+      {name:'곡물라떼',type:'HOT/ICE',desc:'곡물의 고소함을 담은 영양 가득 라떼'},
+      {name:'토피넛라떼',type:'HOT/ICE',desc:'카라멜 향과 견과류의 고소함이 조화로운 라떼'},
+      {name:'녹차라떼',type:'HOT/ICE',desc:'향긋한 녹차와 우유가 어우러진 부드러운 라떼'},
+      {name:'딸기라떼',type:'ICE',desc:'딸기 과육이 풍부한 달콤한 과일 라떼'}
+    ],
+    '밀크티 & 흑당 음료':[
+      {name:'로얄밀크티라떼',type:'HOT/ICE',desc:'우유와 홍차가 어우러진 부드러운 밀크티 라떼'},
+      {name:'흑당밀크티라떼',type:'ICE',desc:'얼그레이 밀크티에 흑당을 더한 음료'},
+      {name:'흑당버블밀크티라떼',type:'ICE',desc:'흑당 밀크티에 쫄깃한 흑당 버블을 추가한 음료'},
+      {name:'흑당라떼',type:'ICE',desc:'진한 흑당과 우유가 조화를 이루는 라떼'},
+      {name:'흑당버블라떼',type:'ICE',desc:'흑당라떼에 흑당 버블을 더한 음료'}
+    ],
+    '초콜릿 음료':[
+      {name:'핫초코',type:'HOT',desc:'진한 초코소스와 우유가 어우러진 따뜻한 초콜릿 음료'},
+      {name:'아이스초코',type:'ICE',desc:'시원하게 즐기는 달콤한 초콜릿 음료'},
+      {name:'왕메가초코',type:'ICE',desc:'대용량으로 즐기는 초콜릿 음료'},
+      {name:'오레오초코라떼',type:'ICE',desc:'오레오 쿠키가 더해진 초코 라떼'}
+    ]
+  },
+  '푸드':{
+    '디저트 & 파르페':[
+      {name:'팥빙 젤라또 파르페',type:'',desc:'팥 젤라또, 팥, 떡, 씨리얼이 어우러진 컵빙수 스타일 파르페'},
+      {name:'말차 젤라또 팥빙 파르페',type:'',desc:'말차 젤라또와 팥, 떡을 담은 말차 빙수 파르페'},
+      {name:'메가베리 아사이볼',type:'',desc:'아사이베이스에 베리와 그래놀라를 더한 디저트'},
+      {name:'아이스 허니 와앙 슈',type:'',desc:'꿀크림을 넣은 바삭한 쿠키슈'},
+      {name:'딸기요거트 마카롱',type:'',desc:'딸기의 새콤함과 요거트의 부드러움이 어우러진 마카롱'},
+      {name:'메가초코 마카롱',type:'',desc:'진한 초콜릿 맛의 달콤한 마카롱'},
+      {name:'유니콘프라페 마카롱',type:'',desc:'다채로운 색상의 매력적인 마카롱'}
+    ],
+    '케이크 & 쿠키':[
+      {name:'로얄 밀크티 스모어 쿠키',type:'',desc:'밀크티 쿠키와 구운 마시멜로 조합'},
+      {name:'초코스모어쿠키',type:'',desc:'초코쿠키와 마시멜로가 어우러진 쿠키'}
+    ],
+    '베이커리':[
+      {name:'버터가 쫀득해떡',type:'',desc:'버터 풍미를 더한 쫀득한 떡 디저트'},
+      {name:'치즈 품은 감자빵',type:'',desc:'감자와 치즈를 넣은 쌀빵'},
+      {name:'버터버터 뜯어먹는 식빵',type:'',desc:'프랑스산 버터를 사용한 데니쉬 식빵'}
+    ],
+    '핫도그 & 간식':[
+      {name:'멕시칸 미트칠리 핫도그',type:'',desc:'미트칠리와 체다치즈를 더한 멕시칸 스타일 핫도그'},
+      {name:'와앙메리칸 뽀득 핫도그',type:'',desc:'통소시지가 들어간 대형 아메리칸 핫도그'},
+      {name:'엠지씨네 메가칩',type:'',desc:'메밀로 만든 짭짤한 김맛 스낵'}
+    ],
+    '샌드위치 & 브런치':[
+      {name:'햄앤치즈샌드위치',type:'',desc:'햄과 치즈의 클래식 샌드위치'},
+      {name:'바질 치폴레치킨 치아바타',type:'',desc:'바질마요와 치폴레 치킨을 넣은 치아바타'},
+      {name:'핫 치킨&딥치즈 치아바타',type:'',desc:'치킨텐더와 매콤한 소스, 치즈가 들어간 치아바타'}
+    ],
+    '간편식':[{name:'엠지씨네 통쏘시지 김볶밥',type:'',desc:'통소시지와 김치볶음밥을 함께 즐기는 간편식'}]
+  }
+};
+
+// ══════════════════════════════════════════
+//  상태
+// ══════════════════════════════════════════
+let cart=[];
+let orderHistory=[];
+let people=['민준','서영','지호','현정','태희','준영','소연','다영','시환','민지'];
+let peopleOrder={};
+let peopleFavorites={};
+let favorites=new Set();
+let settings={};
+let currentPerson=null;
+let currentCat=Object.keys(MENU_DATA)[0];
+let currentView='menu';
+let searchQuery='';
+
+// ══════════════════════════════════════════
+//  저장
+// ══════════════════════════════════════════
+function safeSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){showToast('⚠️ 저장 공간이 부족해요');return false}}
+function persistCart(){safeSet('megaCart',JSON.stringify(cart))}
+function persistHistory(){safeSet('megaH',JSON.stringify(orderHistory))}
+function persistPeople(){safeSet('megaP',JSON.stringify(people))}
+function persistPeopleOrder(){safeSet('megaPO',JSON.stringify(peopleOrder))}
+function persistAll(){
+  safeSet('megaM',JSON.stringify(MENU_DATA));
+  safeSet('megaS',JSON.stringify(settings));
+  safeSet('megaH',JSON.stringify(orderHistory));
+  safeSet('megaP',JSON.stringify(people));
+  safeSet('megaPO',JSON.stringify(peopleOrder));
+  safeSet('megaPF',JSON.stringify(peopleFavorites));
+  safeSet('megaF',JSON.stringify([...favorites]));
+  safeSet('megaCart',JSON.stringify(cart));
+}
+
+// ══════════════════════════════════════════
+//  로드 + 마이그레이션
+// ══════════════════════════════════════════
+function loadAllData(){
+  try{const v=localStorage.getItem('megaM');if(v){const p=JSON.parse(v);if(p&&typeof p==='object')MENU_DATA=p}}catch(e){}
+  try{const v=localStorage.getItem('megaS');if(v)settings=JSON.parse(v)||{}}catch(e){}
+  try{const v=localStorage.getItem('megaH');if(v){const p=JSON.parse(v);if(Array.isArray(p))orderHistory=p}}catch(e){}
+  try{const v=localStorage.getItem('megaP');if(v){const p=JSON.parse(v);if(Array.isArray(p)&&p.length)people=p}}catch(e){}
+  try{const v=localStorage.getItem('megaPO');if(v)peopleOrder=JSON.parse(v)||{}}catch(e){}
+  try{const v=localStorage.getItem('megaPF');if(v)peopleFavorites=JSON.parse(v)||{}}catch(e){}
+  try{const v=localStorage.getItem('megaF');if(v){const p=JSON.parse(v);if(Array.isArray(p))favorites=new Set(p)}}catch(e){}
+  try{const v=localStorage.getItem('megaCart');if(v){const p=JSON.parse(v);if(Array.isArray(p))cart=p}}catch(e){}
+  if(typeof loadImgSettings==='function')loadImgSettings();
+  migrateHistoryStructure();
+  if(!MENU_DATA[currentCat])currentCat=Object.keys(MENU_DATA)[0];
+}
+
+function migrateHistoryStructure(){
+  if(!Array.isArray(orderHistory)||orderHistory.length===0)return;
+  // v1.5 date-grouped {date, orders:[...]} → flat 변환
+  if(orderHistory[0]&&orderHistory[0].orders&&Array.isArray(orderHistory[0].orders)){
+    const flat=[];
+    orderHistory.forEach(g=>{if(g.orders)g.orders.forEach(o=>flat.push(o))});
+    orderHistory=flat;
+    persistHistory();
+  }
+}
+
+// ══════════════════════════════════════════
+//  유틸
+// ══════════════════════════════════════════
+function showToast(msg,dur=1800){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),dur);
+}
+function escapeHtml(s){
+  if(s==null)return'';
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function vib(ms){if(navigator.vibrate)navigator.vibrate(ms)}
+
+// 카운트 계산
+function qtyOf(name,type){
+  let t=0;cart.forEach(i=>{if(i.name===name&&i.type===type)t+=i.qty||0});return t;
+}
+function myQtyOf(name,type){
+  if(!currentPerson)return 0;
+  let t=0;cart.forEach(i=>{if(i.name===name&&i.type===type)t+=i.personCounts?.[currentPerson]||0});return t;
+}
+function personTotal(person){
+  let t=0;cart.forEach(i=>{t+=i.personCounts?.[person]||0});return t;
+}
+function cartTotalQty(){return cart.reduce((s,i)=>s+(i.qty||0),0)}
+
+// ══════════════════════════════════════════
+//  뷰 전환
+// ══════════════════════════════════════════
+function showView(view){
+  currentView=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+
+  const titles={menu:'메가오더',history:'주문 히스토리',settings:'설정'};
+  document.getElementById('header-title-text').textContent=titles[view]||'메가오더';
+
+  // 헤더 우측 버튼: 메뉴뷰면 히스토리/설정, 아니면 뒤로가기
+  const actions=document.getElementById('header-actions');
+  if(view==='menu'){
+    actions.innerHTML=`
+      <button class="h-icon-btn" onclick="showView('history')" aria-label="히스토리">📜</button>
+      <button class="h-icon-btn" onclick="showView('settings')" aria-label="설정">⚙️</button>
+    `;
+  }else{
+    actions.innerHTML=`<button class="h-icon-btn" onclick="showView('menu')" aria-label="뒤로">✕</button>`;
+  }
+
+  if(view==='history')renderHistory();
+  else if(view==='settings'){renderPeopleEditList();updateBackupStats()}
+
+  // 미니카트는 메뉴뷰에서만, 카트 있을 때만
+  updateMiniCart();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════
+//  사람 칩
+// ══════════════════════════════════════════
+function renderPeopleRow(){
+  const row=document.getElementById('people-row');
+  if(people.length===0){
+    row.innerHTML='<div style="color:var(--muted);font-size:12px;padding:6px 4px">설정에서 사람을 추가하세요</div>';
+    return;
+  }
+  let html='';
+  people.forEach(name=>{
+    const active=currentPerson===name?'active':'';
+    const qty=personTotal(name);
+    html+=`<button class="chip ${active} ${qty>0?'has-orders':''}" data-person="${escapeHtml(name)}">
+      <span class="p-badge">${qty}</span>${escapeHtml(name)}
+    </button>`;
+  });
+  row.innerHTML=html;
+  // 이벤트 바인딩 (특수문자 대응)
+  row.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click',()=>selectPerson(chip.dataset.person));
+  });
+}
+
+function selectPerson(name){
+  currentPerson=(currentPerson===name)?null:name;
+  vib(8);
+  renderPeopleRow();
+  renderMenu();
+  updatePersonBanner();
+  // 선택된 칩이 보이도록
+  if(currentPerson){
+    const c=document.querySelector(`.chip[data-person="${CSS.escape(currentPerson)}"]`);
+    if(c)c.scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'});
+  }
+}
+
+function updatePersonBanner(){
+  document.getElementById('person-required').style.display=currentPerson?'none':'block';
+}
+
+// ══════════════════════════════════════════
+//  카테고리 칩
+// ══════════════════════════════════════════
+function renderCatRow(){
+  const row=document.getElementById('cat-row');
+  let html='';
+  Object.keys(MENU_DATA).forEach(cat=>{
+    const active=currentCat===cat?'active':'';
+    const emoji=(typeof CAT_EMOJI!=='undefined'&&CAT_EMOJI[cat])?CAT_EMOJI[cat]:'📦';
+    html+=`<button class="chip ${active}" data-cat="${escapeHtml(cat)}">
+      <span class="ce">${emoji}</span><span>${escapeHtml(cat)}</span>
+    </button>`;
+  });
+  row.innerHTML=html;
+  row.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click',()=>selectCat(chip.dataset.cat));
+  });
+}
+
+function selectCat(cat){
+  // 검색 중이었으면 검색 해제하고 카테고리로 복귀
+  if(searchQuery)clearSearch();
+  currentCat=cat;
+  renderCatRow();
+  renderMenu();
+  const c=document.querySelector(`.chip[data-cat="${CSS.escape(cat)}"]`);
+  if(c)c.scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════
+//  메뉴 리스트 (컴팩트 한 줄)
+// ══════════════════════════════════════════
+function renderMenu(){
+  const list=document.getElementById('menu-list');
+
+  let items=[];
+
+  if(searchQuery){
+    // ── 검색 모드: 전체 메뉴에서 찾기 ──
+    const q=searchQuery.toLowerCase().replace(/\s+/g,'');
+    const seen=new Set();
+    Object.keys(MENU_DATA).forEach(catName=>{
+      const cat=MENU_DATA[catName];
+      Object.keys(cat).forEach(sub=>{
+        (cat[sub]||[]).forEach(item=>{
+          const k=item.name+'||'+(item.type||'');
+          if(seen.has(k))return;
+          const nameNorm=item.name.toLowerCase().replace(/\s+/g,'');
+          const descNorm=(item.desc||'').toLowerCase().replace(/\s+/g,'');
+          if(nameNorm.includes(q)||descNorm.includes(q)){
+            seen.add(k);
+            items.push({...item,_cat:catName});
+          }
+        });
+      });
+    });
+    if(items.length===0){
+      list.innerHTML=`<div class="empty-state"><div class="icon">🔍</div><div class="title">"${escapeHtml(searchQuery)}" 검색 결과가 없어요</div><div class="desc">다른 검색어로 시도해보세요</div></div>`;
+      return;
+    }
+  }else{
+    // ── 카테고리 모드 ──
+    const cat=MENU_DATA[currentCat];
+    if(!cat){list.innerHTML='';return}
+    const seen=new Set();
+    Object.keys(cat).forEach(sub=>{
+      (cat[sub]||[]).forEach(item=>{
+        const k=item.name+'||'+(item.type||'');
+        if(seen.has(k))return;
+        seen.add(k);items.push(item);
+      });
+    });
+    if(items.length===0){
+      list.innerHTML='<div class="empty-state"><div class="icon">📭</div><div class="title">메뉴가 없어요</div></div>';
+      return;
+    }
+  }
+
+  let html='';
+  // 검색 모드면 상단에 결과 수 표시
+  if(searchQuery){
+    html+=`<div style="font-size:11.5px;color:var(--muted);font-weight:700;padding:2px 4px 8px">🔍 검색 결과 ${items.length}개</div>`;
+  }
+  items.forEach(item=>{html+=makeMenuRow(item)});
+  list.innerHTML=html;
+
+  list.querySelectorAll('.mr-btn').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      addToCart(btn.dataset.name,btn.dataset.type);
+    });
+  });
+}
+
+// ── 검색 핸들러 ──
+function onSearchInput(val){
+  searchQuery=(val||'').trim();
+  const sticky=document.getElementById('sticky-top');
+  const clearBtn=document.getElementById('search-clear');
+  if(searchQuery){
+    sticky.classList.add('searching');     // 칩 숨김
+    clearBtn.classList.add('show');
+  }else{
+    sticky.classList.remove('searching');
+    clearBtn.classList.remove('show');
+  }
+  renderMenu();
+}
+
+function clearSearch(){
+  searchQuery='';
+  const inp=document.getElementById('search-input');
+  if(inp)inp.value='';
+  document.getElementById('sticky-top').classList.remove('searching');
+  document.getElementById('search-clear').classList.remove('show');
+  renderMenu();
+}
+
+function makeMenuRow(item){
+  const name=item.name;
+  const type=(item.type||'').trim();
+  const hasHot=type.includes('HOT');
+  const hasIce=type.includes('ICE');
+  const isFood=!hasHot&&!hasIce;
+
+  // 썸네일
+  const imgType=hasHot?'HOT':(hasIce?'ICE':'');
+  const imgUrl=(typeof getImgUrl==='function')?getImgUrl(name,imgType):'';
+  const emoji=(typeof getDrinkEmoji==='function')?getDrinkEmoji(name):'🥤';
+  const thumbInner=imgUrl
+    ? `<img src="${escapeHtml(imgUrl)}" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.mr-fb').style.display='flex'"><span class="mr-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:22px">${emoji}</span>`
+    : `<span class="mr-fb" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:22px">${emoji}</span>`;
+
+  // 카운트
+  const qHot=hasHot?qtyOf(name,'HOT'):0;
+  const qIce=hasIce?qtyOf(name,'ICE'):0;
+  const qPlain=isFood?qtyOf(name,''):0;
+  const qTotal=qHot+qIce+qPlain;
+
+  const myHot=hasHot?myQtyOf(name,'HOT'):0;
+  const myIce=hasIce?myQtyOf(name,'ICE'):0;
+  const myPlain=isFood?myQtyOf(name,''):0;
+
+  let btns='';
+  if(hasHot&&hasIce){
+    btns=`
+      <button class="mr-btn hot ${myHot>0?'active':''}" data-name="${escapeHtml(name)}" data-type="HOT">🔥${qHot>0?`<span class="qbadge">${qHot}</span>`:''}</button>
+      <button class="mr-btn ice ${myIce>0?'active':''}" data-name="${escapeHtml(name)}" data-type="ICE">🧊${qIce>0?`<span class="qbadge">${qIce}</span>`:''}</button>
+    `;
+  }else if(hasHot){
+    btns=`<button class="mr-btn hot ${myHot>0?'active':''}" data-name="${escapeHtml(name)}" data-type="HOT">🔥 HOT${qHot>0?`<span class="qbadge">${qHot}</span>`:''}</button>`;
+  }else if(hasIce){
+    btns=`<button class="mr-btn ice ${myIce>0?'active':''}" data-name="${escapeHtml(name)}" data-type="ICE">🧊 ICE${qIce>0?`<span class="qbadge">${qIce}</span>`:''}</button>`;
+  }else{
+    btns=`<button class="mr-btn single ${myPlain>0?'active':''}" data-name="${escapeHtml(name)}" data-type="">＋ 담기${qPlain>0?`<span class="qbadge">${qPlain}</span>`:''}</button>`;
+  }
+
+  // 검색 모드면 카테고리 라벨 표시
+  const catLabel=(searchQuery&&item._cat)
+    ? `<div style="font-size:10px;color:var(--muted);font-weight:600;margin-top:1px">${escapeHtml(item._cat)}</div>`
+    : '';
+
+  return `
+    <div class="menu-row">
+      <div class="mr-thumb">
+        ${thumbInner}
+        <span class="mr-thumb-qty ${qTotal>0?'show':''}">${qTotal}</span>
+      </div>
+      <div class="mr-body"><div class="mr-name">${escapeHtml(name)}</div>${catLabel}</div>
+      <div class="mr-btns">${btns}</div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════
+//  카트 담기/조정
+// ══════════════════════════════════════════
+function addToCart(name,type){
+  if(!currentPerson){
+    showToast('👆 먼저 사람을 선택해주세요');
+    updatePersonBanner();
+    // 사람 칩 영역으로 스크롤
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  let item=cart.find(c=>c.name===name&&c.type===type);
+  if(!item){item={name,type,qty:0,personCounts:{}};cart.push(item)}
+  item.personCounts[currentPerson]=(item.personCounts[currentPerson]||0)+1;
+  item.qty=Object.values(item.personCounts).reduce((s,n)=>s+n,0);
+  vib(12);
+  persistCart();
+  renderPeopleRow();
+  renderMenu();
+  updateMiniCart();
+  showToast(`✅ ${currentPerson} · ${name}${type?` (${type})`:''}`,1300);
+}
+
+function incrItem(idx,person){
+  const item=cart[idx];if(!item)return;
+  item.personCounts[person]=(item.personCounts[person]||0)+1;
+  item.qty=Object.values(item.personCounts).reduce((s,n)=>s+n,0);
+  vib(8);
+  persistCart();renderCartSheet();renderPeopleRow();renderMenu();updateMiniCart();
+}
+function decrItem(idx,person){
+  const item=cart[idx];if(!item)return;
+  const cur=item.personCounts[person]||0;
+  if(cur<=1)delete item.personCounts[person];
+  else item.personCounts[person]=cur-1;
+  item.qty=Object.values(item.personCounts).reduce((s,n)=>s+n,0);
+  if(item.qty<=0)cart.splice(idx,1);
+  vib(8);
+  persistCart();renderCartSheet();renderPeopleRow();renderMenu();updateMiniCart();
+  // 카트 비면 시트 닫기
+  if(cart.length===0)closeCartSheet();
+}
+
+function clearCartConfirm(){
+  if(cart.length===0)return;
+  showModal('장바구니 비우기',`담겨있는 ${cartTotalQty()}잔을 모두 삭제할까요?`,[
+    {label:'취소',cls:'cancel',fn:closeModal},
+    {label:'비우기',cls:'danger',fn:()=>{
+      closeModal();
+      cart=[];persistCart();
+      renderPeopleRow();renderMenu();updateMiniCart();closeCartSheet();
+      showToast('🗑 장바구니를 비웠어요');
+    }}
+  ]);
+}
+
+// ══════════════════════════════════════════
+//  미니 카트 (하단 바)
+// ══════════════════════════════════════════
+function updateMiniCart(){
+  const mini=document.getElementById('mini-cart');
+  const total=cartTotalQty();
+
+  // 메뉴 뷰 + 카트에 항목 있을 때만 표시
+  if(currentView==='menu'&&total>0){
+    mini.classList.add('show');
+    document.getElementById('mc-count').textContent=`${total}잔`;
+    // 사람별 요약
+    const persons=people.filter(p=>personTotal(p)>0);
+    const detail=persons.map(p=>`${p} ${personTotal(p)}`).join(' · ');
+    document.getElementById('mc-detail').textContent=detail||'메뉴를 담아보세요';
+  }else{
+    mini.classList.remove('show');
+  }
+}
+
+// ══════════════════════════════════════════
+//  카트 Bottom Sheet
+// ══════════════════════════════════════════
+function openCartSheet(){
+  if(cart.length===0){showToast('장바구니가 비어있어요');return}
+  renderCartSheet();
+  document.getElementById('sheet-overlay').classList.add('show');
+  document.getElementById('cart-sheet').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeCartSheet(){
+  document.getElementById('sheet-overlay').classList.remove('show');
+  document.getElementById('cart-sheet').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function renderCartSheet(){
+  const body=document.getElementById('cart-sheet-body');
+  const total=cartTotalQty();
+  document.getElementById('cart-sheet-qty').textContent=total;
+
+  if(cart.length===0){
+    body.innerHTML=`<div class="empty-state"><div class="icon">🛒</div><div class="title">장바구니가 비어있어요</div></div>`;
+    document.getElementById('cart-sheet-title').textContent='🛒 장바구니';
+    return;
+  }
+
+  // 사람별 그룹화
+  const byPerson={};
+  cart.forEach((item,idx)=>{
+    Object.entries(item.personCounts||{}).forEach(([p,c])=>{
+      if(!byPerson[p])byPerson[p]=[];
+      byPerson[p].push({...item,itemIdx:idx,count:c});
+    });
+  });
+  const sorted=people.filter(p=>byPerson[p]).concat(Object.keys(byPerson).filter(p=>!people.includes(p)));
+  document.getElementById('cart-sheet-title').textContent=`🛒 ${total}잔 · ${sorted.length}명`;
+
+  let html='';
+  sorted.forEach(person=>{
+    const items=byPerson[person];
+    const pt=items.reduce((s,i)=>s+i.count,0);
+    html+=`<div class="cart-group">
+      <div class="cart-group-head">
+        <div class="cart-group-name">👤 ${escapeHtml(person)}</div>
+        <div class="cart-group-count">${pt}잔</div>
+      </div>`;
+    items.forEach(item=>{
+      const imgUrl=(typeof getImgUrl==='function')?getImgUrl(item.name,item.type):'';
+      const emoji=(typeof getDrinkEmoji==='function')?getDrinkEmoji(item.name):'🥤';
+      const thumb=imgUrl?`<img src="${escapeHtml(imgUrl)}" onerror="this.style.display='none';this.parentElement.textContent='${emoji}'">`:emoji;
+      const tb=item.type==='HOT'?'<span class="ci-type hot">HOT</span>':item.type==='ICE'?'<span class="ci-type ice">ICE</span>':'';
+      html+=`<div class="cart-item">
+        <div class="ci-thumb">${thumb}</div>
+        <div class="ci-body"><div class="ci-name">${tb}${escapeHtml(item.name)}</div></div>
+        <div class="ci-qty-ctrl">
+          <button class="ci-qty-btn" data-act="dec" data-idx="${item.itemIdx}" data-person="${escapeHtml(person)}">−</button>
+          <div class="ci-qty-num">${item.count}</div>
+          <button class="ci-qty-btn" data-act="inc" data-idx="${item.itemIdx}" data-person="${escapeHtml(person)}">＋</button>
+        </div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  body.innerHTML=html;
+
+  // 수량 버튼 이벤트
+  body.querySelectorAll('.ci-qty-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const idx=parseInt(btn.dataset.idx);
+      const person=btn.dataset.person;
+      if(btn.dataset.act==='inc')incrItem(idx,person);
+      else decrItem(idx,person);
+    });
+  });
+}
+
+// ══════════════════════════════════════════
+//  주문 확인 + 완료
+// ══════════════════════════════════════════
+function showOrderConfirm(){
+  if(cart.length===0){showToast('장바구니가 비어있어요');return}
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const timeStr=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const total=cartTotalQty();
+  const persons=people.filter(p=>personTotal(p)>0).length;
+
+  let listHtml='';
+  cart.forEach(item=>{
+    const tb=item.type==='HOT'?'[HOT] ':item.type==='ICE'?'[ICE] ':'';
+    listHtml+=`<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12.5px;border-bottom:1px dashed var(--border)">
+      <span style="flex:1;min-width:0">${escapeHtml(tb+item.name)}</span>
+      <span style="font-weight:800;color:var(--dark)">×${item.qty}</span>
+    </div>`;
+  });
+
+  showModal('📋 주문 확인',
+    `<div style="font-size:11.5px;color:var(--muted);text-align:center;margin-bottom:8px">${dateStr} ${timeStr}</div>
+     <div style="max-height:34vh;overflow-y:auto;background:var(--card2);border-radius:9px;padding:8px 12px;margin-bottom:10px;text-align:left">${listHtml}</div>
+     <div style="display:flex;justify-content:space-between;background:var(--yellow-light);padding:9px 12px;border-radius:9px;font-weight:800;font-size:13.5px">
+       <span>총 ${persons}명</span><span>${total}잔</span>
+     </div>`,
+    [
+      {label:'취소',cls:'cancel',fn:closeModal},
+      {label:'✅ 주문완료',cls:'confirm',fn:confirmOrder}
+    ],true);
+}
+
+function confirmOrder(){
+  const now=new Date();
+  const order={
+    id:Date.now()+'_'+Math.random().toString(36).slice(2,7),
+    date:`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,
+    time:`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+    items:cart.map(i=>({name:i.name,type:i.type,qty:i.qty,personCounts:{...i.personCounts}}))
+  };
+  // PC v1.5 호환: 사람별 최근 메뉴
+  order.items.forEach(item=>{
+    Object.keys(item.personCounts||{}).forEach(person=>{
+      if(!peopleOrder[person])peopleOrder[person]=[];
+      const key=item.name+'||'+(item.type||'');
+      peopleOrder[person]=peopleOrder[person].filter(m=>m.name+'||'+(m.type||'')!==key);
+      peopleOrder[person].unshift({name:item.name,type:item.type});
+      if(peopleOrder[person].length>30)peopleOrder[person]=peopleOrder[person].slice(0,30);
+    });
+  });
+  persistPeopleOrder();
+  orderHistory.unshift(order);
+  persistHistory();
+  cart=[];persistCart();
+  vib([10,40,10]);
+  closeModal();closeCartSheet();
+  renderPeopleRow();renderMenu();updateMiniCart();
+  showToast('🎉 주문이 완료됐어요!');
+}
+
+// ══════════════════════════════════════════
+//  히스토리
+// ══════════════════════════════════════════
+function renderHistory(){
+  const c=document.getElementById('history-content');
+  if(!orderHistory||orderHistory.length===0){
+    c.innerHTML=`<div class="empty-state"><div class="icon">📜</div><div class="title">주문 기록이 없어요</div><div class="desc">주문을 완료하면 여기에 표시돼요</div></div>`;
+    return;
+  }
+  const byDate={};
+  orderHistory.forEach(o=>{const d=o.date||'알 수 없음';if(!byDate[d])byDate[d]=[];byDate[d].push(o)});
+  const dates=Object.keys(byDate).sort().reverse();
+
+  let html='';
+  dates.forEach(date=>{
+    const orders=byDate[date];
+    html+=`<div class="history-day"><div class="history-day-head">📅 ${escapeHtml(formatDateNice(date))} · ${orders.length}건</div>`;
+    orders.forEach(order=>{
+      const idx=orderHistory.indexOf(order);
+      const total=order.items?.reduce((s,it)=>s+(it.qty||0),0)||0;
+      html+=`<div class="history-card">
+        <div class="hc-head">
+          <span class="hc-time">🕒 ${escapeHtml(order.time||'')}</span>
+          <div class="hc-actions">
+            <button class="hc-action-btn" data-act="reorder" data-idx="${idx}">🔄 다시담기</button>
+            <button class="hc-action-btn danger" data-act="delete" data-idx="${idx}">✕</button>
+          </div>
+        </div>
+        <div class="hc-items">`;
+      (order.items||[]).forEach(item=>{
+        const tb=item.type==='HOT'?'<span class="ci-type hot">HOT</span>':item.type==='ICE'?'<span class="ci-type ice">ICE</span>':'';
+        const pc=item.personCounts||{};
+        const persons=Object.entries(pc).map(([n,cc])=>cc>1?`${n}×${cc}`:n).join(', ');
+        html+=`<div class="hc-item">
+          <div class="hc-item-left">
+            <div class="hc-item-name">${tb}${escapeHtml(item.name)}</div>
+            ${persons?`<div class="hc-item-people">👤 ${escapeHtml(persons)}</div>`:''}
+          </div>
+          <div class="hc-item-qty">×${item.qty||0}</div>
+        </div>`;
+      });
+      html+=`<div class="hc-foot">총 ${total}잔</div></div></div>`;
+    });
+    html+='</div>';
+  });
+  c.innerHTML=html;
+
+  c.querySelectorAll('.hc-action-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const idx=parseInt(btn.dataset.idx);
+      if(btn.dataset.act==='reorder')reorderHistory(idx);
+      else deleteHistoryItem(idx);
+    });
+  });
+}
+
+function formatDateNice(dateStr){
+  try{
+    const d=new Date(dateStr+'T00:00:00');
+    if(isNaN(d.getTime()))return dateStr;
+    const days=['일','월','화','수','목','금','토'];
+    const today=new Date();today.setHours(0,0,0,0);
+    const diff=Math.floor((d-today)/(1000*60*60*24));
+    let prefix='';
+    if(diff===0)prefix='오늘 · ';else if(diff===-1)prefix='어제 · ';
+    return `${prefix}${d.getMonth()+1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+  }catch(e){return dateStr}
+}
+
+function reorderHistory(idx){
+  const order=orderHistory[idx];if(!order)return;
+  const doIt=()=>{
+    (order.items||[]).forEach(item=>{
+      let ex=cart.find(c=>c.name===item.name&&c.type===item.type);
+      if(!ex){ex={name:item.name,type:item.type,qty:0,personCounts:{}};cart.push(ex)}
+      Object.entries(item.personCounts||{}).forEach(([p,c])=>{ex.personCounts[p]=(ex.personCounts[p]||0)+c});
+      ex.qty=Object.values(ex.personCounts).reduce((s,n)=>s+n,0);
+    });
+    persistCart();
+    showView('menu');
+    renderPeopleRow();renderMenu();updateMiniCart();
+    showToast('🛒 장바구니에 담았어요');
+    setTimeout(openCartSheet,300);
+  };
+  if(cart.length>0){
+    showModal('장바구니에 추가',`현재 ${cartTotalQty()}잔이 담겨있어요. 이 주문을 추가할까요?`,[
+      {label:'취소',cls:'cancel',fn:closeModal},
+      {label:'추가',cls:'confirm',fn:()=>{closeModal();doIt()}}
+    ]);
+  }else{doIt()}
+}
+
+function deleteHistoryItem(idx){
+  const order=orderHistory[idx];if(!order)return;
+  showModal('주문 기록 삭제',`${order.date} ${order.time} 주문을 삭제할까요?`,[
+    {label:'취소',cls:'cancel',fn:closeModal},
+    {label:'삭제',cls:'danger',fn:()=>{
+      closeModal();
+      orderHistory.splice(idx,1);persistHistory();renderHistory();
+      showToast('삭제했어요');
+    }}
+  ]);
+}
+
+// ══════════════════════════════════════════
+//  설정 - 사람 관리
+// ══════════════════════════════════════════
+function renderPeopleEditList(){
+  const list=document.getElementById('people-edit-list');
+  if(people.length===0){
+    list.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px;text-align:center">아직 사람이 없어요</div>';
+    return;
+  }
+  let html='';
+  people.forEach((name,idx)=>{
+    html+=`<div class="people-edit-item">
+      <input type="text" value="${escapeHtml(name)}" data-idx="${idx}">
+      <button class="people-edit-rm" data-idx="${idx}">✕</button>
+    </div>`;
+  });
+  list.innerHTML=html;
+  list.querySelectorAll('input').forEach(inp=>{
+    const idx=parseInt(inp.dataset.idx);
+    inp.addEventListener('change',()=>renamePerson(idx,inp.value));
+    inp.addEventListener('blur',()=>renamePerson(idx,inp.value));
+  });
+  list.querySelectorAll('.people-edit-rm').forEach(btn=>{
+    btn.addEventListener('click',()=>removePerson(parseInt(btn.dataset.idx)));
+  });
+}
+
+function addPerson(){
+  const inp=document.getElementById('new-person-input');
+  const name=(inp.value||'').trim();
+  if(!name){showToast('이름을 입력해주세요');return}
+  if(people.includes(name)){showToast('이미 있는 이름이에요');return}
+  if(name.length>10){showToast('10자 이내로 입력해주세요');return}
+  people.push(name);persistPeople();
+  inp.value='';
+  renderPeopleEditList();renderPeopleRow();
+  showToast(`✅ ${name} 추가됨`);
+}
+
+function renamePerson(idx,newName){
+  newName=(newName||'').trim();
+  const oldName=people[idx];
+  if(!newName||newName===oldName)return;
+  if(people.includes(newName)){showToast('이미 있는 이름이에요');renderPeopleEditList();return}
+  if(peopleOrder[oldName]){peopleOrder[newName]=peopleOrder[oldName];delete peopleOrder[oldName]}
+  if(peopleFavorites[oldName]){peopleFavorites[newName]=peopleFavorites[oldName];delete peopleFavorites[oldName]}
+  cart.forEach(item=>{
+    if(item.personCounts&&item.personCounts[oldName]!==undefined){
+      item.personCounts[newName]=item.personCounts[oldName];delete item.personCounts[oldName];
+    }
+  });
+  if(currentPerson===oldName)currentPerson=newName;
+  people[idx]=newName;
+  persistPeople();persistPeopleOrder();persistCart();
+  renderPeopleRow();
+  showToast('이름을 바꿨어요');
+}
+
+function removePerson(idx){
+  const name=people[idx];if(!name)return;
+  showModal('사람 삭제',`${name}을(를) 삭제할까요?\n장바구니의 해당 항목도 함께 삭제돼요.`,[
+    {label:'취소',cls:'cancel',fn:closeModal},
+    {label:'삭제',cls:'danger',fn:()=>{
+      closeModal();
+      people.splice(idx,1);
+      cart=cart.map(item=>{
+        if(item.personCounts&&item.personCounts[name]){
+          delete item.personCounts[name];
+          item.qty=Object.values(item.personCounts).reduce((s,n)=>s+n,0);
+        }
+        return item;
+      }).filter(item=>item.qty>0);
+      if(currentPerson===name)currentPerson=null;
+      persistPeople();persistCart();
+      renderPeopleEditList();renderPeopleRow();renderMenu();updateMiniCart();
+      showToast(`${name} 삭제됨`);
+    }}
+  ]);
+}
+
+// ══════════════════════════════════════════
+//  백업 / 복원
+// ══════════════════════════════════════════
+function exportData(){
+  const backup={
+    version:'1.5',exportedAt:new Date().toISOString(),exportedFrom:'mobile',
+    data:{
+      people,peopleOrder,peopleFavorites,orderHistory,
+      favorites:[...favorites],menuData:MENU_DATA,settings,
+      customImgUrls:(typeof customImgUrls!=='undefined')?customImgUrls:{},
+      defaultImgUrl:(typeof defaultImgUrl!=='undefined')?defaultImgUrl:''
+    }
+  };
+  const json=JSON.stringify(backup,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const now=new Date();
+  const ds=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+  const a=document.createElement('a');
+  a.href=url;a.download=`mega_order_backup_${ds}.json`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('💾 백업 파일이 다운로드됐어요');
+}
+
+function importData(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    try{
+      const backup=JSON.parse(e.target.result);
+      if(!backup.data)throw new Error('잘못된 파일 형식이에요');
+      const d=backup.data;
+      const preview=[];
+      if(d.people)preview.push(`👥 사람 ${d.people.length}명`);
+      if(d.orderHistory)preview.push(`📜 주문 ${d.orderHistory.length}건`);
+      if(d.favorites)preview.push(`⭐ 즐겨찾기 ${d.favorites.length}개`);
+      showModal('백업 복원',`다음 데이터를 복원할까요?\n\n${preview.join('\n')}\n\n⚠️ 기존 데이터는 덮어쓰기됩니다.`,[
+        {label:'취소',cls:'cancel',fn:()=>{closeModal();event.target.value=''}},
+        {label:'복원',cls:'confirm',fn:()=>{
+          closeModal();
+          if(Array.isArray(d.people))people=d.people;
+          if(d.peopleOrder&&typeof d.peopleOrder==='object')peopleOrder=d.peopleOrder;
+          if(d.peopleFavorites&&typeof d.peopleFavorites==='object')peopleFavorites=d.peopleFavorites;
+          if(Array.isArray(d.orderHistory))orderHistory=d.orderHistory;
+          if(Array.isArray(d.favorites))favorites=new Set(d.favorites);
+          if(d.menuData&&typeof d.menuData==='object')MENU_DATA=d.menuData;
+          if(d.settings&&typeof d.settings==='object')settings=d.settings;
+          if(d.customImgUrls&&typeof d.customImgUrls==='object'&&typeof customImgUrls!=='undefined')customImgUrls=d.customImgUrls;
+          if(typeof d.defaultImgUrl==='string'&&typeof defaultImgUrl!=='undefined')defaultImgUrl=d.defaultImgUrl;
+          migrateHistoryStructure();
+          persistAll();
+          if(typeof saveImgSettings==='function')saveImgSettings();
+          if(!people.includes(currentPerson))currentPerson=null;
+          if(!MENU_DATA[currentCat])currentCat=Object.keys(MENU_DATA)[0];
+          cart=[];persistCart();
+          renderPeopleRow();renderCatRow();renderMenu();
+          renderPeopleEditList();updateBackupStats();updateMiniCart();
+          showToast('✅ 복원 완료');
+          event.target.value='';
+        }}
+      ]);
+    }catch(err){
+      showModal('복원 실패',`❌ ${err.message}\n\n올바른 백업 파일인지 확인해주세요.`,[{label:'확인',cls:'cancel',fn:closeModal}]);
+      event.target.value='';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function updateBackupStats(){
+  const el=document.getElementById('backup-stats');
+  if(!el)return;
+  el.innerHTML=`현재 데이터: 👥 ${people.length}명 · 📜 ${orderHistory.length}건 · 🛒 ${cartTotalQty()}잔`;
+}
+
+function resetAllData(){
+  showModal('전체 데이터 초기화','모든 사용자 데이터를 삭제할까요?\n\n• 주문 히스토리\n• 사람 목록\n• 장바구니\n\n메뉴 데이터는 유지돼요.',[
+    {label:'취소',cls:'cancel',fn:closeModal},
+    {label:'삭제',cls:'danger',fn:()=>{
+      showModal('정말 삭제하시겠어요?','이 작업은 되돌릴 수 없어요.\n마지막 확인이에요.',[
+        {label:'취소',cls:'cancel',fn:closeModal},
+        {label:'삭제',cls:'danger',fn:()=>{
+          closeModal();
+          orderHistory=[];
+          people=['민준','서영','지호','현정','태희','준영','소연','다영','시환','민지'];
+          peopleOrder={};peopleFavorites={};favorites=new Set();
+          cart=[];currentPerson=null;
+          persistAll();
+          renderPeopleRow();renderCatRow();renderMenu();
+          renderPeopleEditList();updateBackupStats();updateMiniCart();
+          showToast('✅ 초기화됐어요');
+        }}
+      ]);
+    }}
+  ]);
+}
+
+// ══════════════════════════════════════════
+//  모달
+// ══════════════════════════════════════════
+function showModal(title,msgHtml,buttons,isHtml){
+  const box=document.getElementById('modal-box');
+  let btnHtml='';
+  buttons.forEach((b,i)=>{
+    btnHtml+=`<button class="modal-btn ${b.cls}" data-i="${i}">${escapeHtml(b.label)}</button>`;
+  });
+  box.innerHTML=`
+    <div class="modal-title">${escapeHtml(title)}</div>
+    <div class="modal-msg">${isHtml?msgHtml:escapeHtml(msgHtml)}</div>
+    <div class="modal-row">${btnHtml}</div>
+  `;
+  box.querySelectorAll('.modal-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{const i=parseInt(btn.dataset.i);if(buttons[i].fn)buttons[i].fn()});
+  });
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════════
+//  초기화
+// ══════════════════════════════════════════
+function init(){
+  loadAllData();
+  renderPeopleRow();
+  renderCatRow();
+  renderMenu();
+  updatePersonBanner();
+  updateMiniCart();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  init();
+  const inp=document.getElementById('new-person-input');
+  if(inp){inp.addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefault();addPerson()}})}
+
+  // 검색 이벤트
+  const search=document.getElementById('search-input');
+  if(search){
+    search.addEventListener('input',e=>onSearchInput(e.target.value));
+    // 검색 후 엔터: 키보드 닫기
+    search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search.blur()}});
+  }
+  const clearBtn=document.getElementById('search-clear');
+  if(clearBtn){clearBtn.addEventListener('click',()=>{clearSearch();document.getElementById('search-input').focus()})}
+});
+
+// 더블탭 줌 방지
+let lastTouch=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTouch<350&&e.target.closest('button,input'))e.preventDefault();
+  lastTouch=now;
+},{passive:false});
+
+</script>
+</body>
+</html>
